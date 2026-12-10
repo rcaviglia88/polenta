@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PorcinoRadar" />
+  <title>PorcinoRadar Liguria</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --card: #1b2640;
+      --card-hover: #223050;
+      --border: #2a3958;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    html, body { background: var(--bg); color: var(--text); height: 100%; width: 100%; overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+
+    /* Schermata di blocco PIN */
+    #pin-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg); display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .pin-box {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px 24px; width: 100%; max-width: 340px;
+      text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+    }
+    .pin-box h2 { font-size: 1.25rem; margin-bottom: 6px; }
+    .pin-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
+    .pin-input {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-size: 1.6rem; letter-spacing: 10px;
+      text-align: center; padding: 12px; border-radius: 10px; margin-bottom: 14px;
+      outline: none;
+    }
+    .pin-input:focus { border-color: var(--accent); }
+    .pin-btn {
+      width: 100%; background: var(--accent); color: #000; font-weight: 700;
+      border: none; padding: 12px; border-radius: 10px; font-size: 0.95rem; cursor: pointer;
+    }
+    .pin-error { color: var(--red); font-size: 0.82rem; margin-top: 10px; min-height: 18px; }
+
+    /* Header */
+    header {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; justify-content: space-between; z-index: 1000;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.2px; }
+    .badge {
+      background: rgba(16,185,129,0.15); color: var(--green);
+      border: 1px solid rgba(16,185,129,0.4); padding: 2px 9px;
+      border-radius: 99px; font-size: 0.74rem; font-weight: 600;
+    }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    select, .btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    select:hover, .btn:hover { border-color: var(--accent); background: var(--card-hover); }
+    .btn-active { background: var(--accent) !important; color: #000 !important; font-weight: 600; border-color: var(--accent) !important; }
+
+    /* Layout principale */
+    main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+    #map-wrap { flex: 1.35; position: relative; min-height: 320px; background: #1e293b; }
+    #map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+
+    /* Legenda compatta sulla mappa */
+    .map-legend {
+      position: absolute; bottom: 16px; left: 14px; z-index: 800;
+      background: rgba(11,17,32,0.92); color: var(--text);
+      border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px;
+      font-size: 0.74rem; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .legend-row { display: flex; align-items: center; gap: 7px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1.5px solid #fff; flex-shrink: 0; }
+    .swatch { width: 13px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
+    .line-swatch { width: 16px; height: 3px; display: inline-block; flex-shrink: 0; }
+
+    #sidebar {
+      flex: 1; max-width: 495px; background: var(--panel); border-left: 1px solid var(--border);
+      overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 11px;
+    }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
+    .card-title {
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .metric-big { font-size: 1.28rem; font-weight: 700; }
+    .metric-sub { font-size: 0.83rem; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; margin-top: 6px; }
+    .pill-ok { background: rgba(16,185,129,0.16); color: var(--green); }
+    .pill-warn { background: rgba(245,158,11,0.16); color: var(--accent); }
+    .pill-bad { background: rgba(239,68,68,0.16); color: var(--red); }
+    .pill-blue { background: rgba(56,189,248,0.16); color: var(--blue); }
+
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .links a {
+      text-decoration: none; background: var(--bg); color: var(--blue);
+      border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 0.79rem;
+    }
+    .links a:hover { border-color: var(--blue); }
+
+    .ranking-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; border-radius: 8px; background: var(--bg);
+      border: 1px solid var(--border); margin-top: 6px; cursor: pointer;
+    }
+    .ranking-item:hover { border-color: var(--accent); }
+    .score-badge { font-weight: 700; padding: 2px 8px; border-radius: 6px; font-size: 0.81rem; white-space: nowrap; }
+
+    .guide-list { display: flex; flex-direction: column; gap: 6px; font-size: 0.80rem; color: #cbd5e1; line-height: 1.38; }
+    .guide-item { display: flex; align-items: flex-start; gap: 8px; background: var(--bg); padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); }
+
+    .micro-box {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: rgba(11,17,32,0.75); border: 1px solid var(--border);
+      font-size: 0.79rem; color: #e2e8f0; line-height: 1.4;
+    }
+
+    @media (max-width: 820px) {
+      html, body { height: auto; overflow: auto; }
+      main { flex-direction: column; overflow: visible; }
+      #map-wrap { height: 55vh; flex: none; }
+      #sidebar { max-width: 100%; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Schermata di accesso PIN -->
+  <div id="pin-screen">
+    <div class="pin-box">
+      <h2>PorcinoRadar Liguria</h2>
+      <p>Inserisci il PIN personale per accedere</p>
+      <input type="password" inputmode="numeric" maxlength="6" id="pin-input" class="pin-input" placeholder="••••" />
+      <button type="button" id="pin-submit" class="pin-btn">Entra nell'App</button>
+      <div id="pin-error" class="pin-error"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <h1>PorcinoRadar Liguria</h1>
+      <span class="badge" id="scan-status">Avvio radar...</span>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn" id="btn-reset">Vista Liguria</button>
+      <button type="button" class="btn btn-active" id="btn-radar">Radar: ON</button>
+      <button type="button" class="btn" id="btn-forests">Boschi: OFF</button>
+      <button type="button" class="btn" id="btn-aspect">Esposizione: OFF</button>
+      <button type="button" class="btn" id="btn-trails">Sentieri CAI: OFF</button>
+      <button type="button" class="btn" id="btn-forest-roads">Mulattiere/Forestali: OFF</button>
+      <button type="button" class="btn btn-active" id="btn-inat">iNaturalist: ON</button>
+      <select id="month-select">
+        <option value="" selected>Mese: Tutti</option>
+        <option value="5">Maggio</option>
+        <option value="6">Giugno</option>
+        <option value="7">Luglio</option>
+        <option value="8">Agosto</option>
+        <option value="9">Settembre</option>
+        <option value="10">Ottobre</option>
+        <option value="11">Novembre</option>
+      </select>
+      <label class="btn" style="display:inline-block;">
+        Carica .GPX
+        <input type="file" id="gpx-input" accept=".gpx" style="display:none" />
+      </label>
+      <button type="button" class="btn" id="btn-lock" title="Blocca app">Blocca</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="map-wrap">
+      <div id="map"></div>
+      <div class="map-legend">
+        <div class="legend-row"><span class="dot" style="background:#10b981;"></span> <b>Verde (70–100):</b> Ottimo</div>
+        <div class="legend-row"><span class="dot" style="background:#f59e0b;"></span> <b>Giallo (45–69):</b> Discreto</div>
+        <div class="legend-row"><span class="dot" style="background:#ef4444;"></span> <b>Rosso (0–44):</b> Sfavorevole</div>
+        <div class="legend-row" id="legend-inat"><span class="dot" style="background:#38bdf8; width:9px; height:9px;"></span> <b>Azzurro:</b> Storico iNaturalist</div>
+        <div id="legend-forest-roads" style="display:none; border-top:1px solid #2a3958; padding-top:4px; margin-top:2px;">
+          <div class="legend-row"><span class="line-swatch" style="border-top:3px dashed #d97706;"></span> <b>Strade forestali / carrarecce</b></div>
+          <div class="legend-row"><span class="line-swatch" style="background:#ec4899;"></span> <b>Mulattiere / sentieri non CAI</b></div>
+        </div>
+      </div>
+    </div>
+
+    <aside id="sidebar">
+      <div class="card" id="ranking-card">
+        <div class="card-title">
+          <span>Top Boschi Liguria Adesso</span>
+          <span style="color:var(--accent);">Clicca per zoomare</span>
+        </div>
+        <div id="top-zones-list" class="metric-sub">Scansione in corso su 24 stazioni boschive liguri...</div>
+      </div>
+
+      <div id="telemetry-panel" style="display:none; flex-direction:column; gap:11px;">
+        <div class="card">
+          <div class="card-title">
+            <span>Dettaglio Microclima Versante</span>
+            <span id="coords-label">--</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="metric-big" id="zone-name">Analisi Versante</div>
+            <span id="point-score-badge" class="score-badge">--/100</span>
+          </div>
+          <div id="terrain-pills" style="margin-top:4px;"></div>
+          <div id="microclimate-breakdown" class="micro-box" style="display:none;"></div>
+          <div class="metric-sub" id="zone-habitat">--</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Suolo Superficie (0-7 cm)</div>
+            <div class="metric-big" id="soil-top">--%</div>
+            <div id="soil-top-status"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Suolo Micelio (7-28 cm)</div>
+            <div class="metric-big" id="soil-deep">--%</div>
+            <div id="soil-deep-status"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Pioggia Ultimi 10 Giorni (Assorbita vs Ruscellamento)</div>
+          <div class="metric-big" id="rain-total">-- mm</div>
+          <div class="metric-sub" id="rain-detail">Scaricamento dati pluviometrici...</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Vento Dominante</div>
+            <div class="metric-big" id="wind-val">-- km/h</div>
+            <div id="wind-status"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Secchezza Aria (VPD)</div>
+            <div class="metric-big" id="vpd-val">-- kPa</div>
+            <div id="vpd-status"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Finestra Termica Porcino (Attuale / Min-Max)</div>
+          <div class="metric-big" id="temp-val">-- °C</div>
+          <div class="metric-sub" id="temp-detail">--</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Consulta Fonti Ufficiali & Tracce per Questa Zona</div>
+          <div class="links" id="external-links"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Guida Esposizione Versanti (Zoom &ge; 11)</span>
+          <span style="color:var(--blue);">Legenda mappa</span>
+        </div>
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="swatch" style="background:#06b6d4; margin-top:3px;"></span>
+            <div><b>NE (Mattino) & NO (Sera) — Azzurro:</b> <b>NE</b> prende il primo sole fresco dell'alba e va in ombra nel pomeriggio (il più equilibrato e produttivo); <b>NO</b> è ombroso al mattino con sole radente serale.</div>
+          </div>
+          <div class="guide-item">
+            <span class="swatch" style="background:#1d4ed8; margin-top:3px;"></span>
+            <div><b>Nord pieno (N — Ombra) — Blu:</b> Sempre fresco e umido; prezioso in luglio/agosto o sotto Tramontana, troppo freddo a ottobre/novembre.</div>
+          </div>
+          <div class="guide-item">
+            <span class="swatch" style="background:#10b981; margin-top:3px;"></span>
+            <div><b>Est (E) & Ovest (O) — Verde acqua:</b> Versanti intermedi con sole solo metà giornata.</div>
+          </div>
+          <div class="guide-item">
+            <span class="swatch" style="background:#ea580c; margin-top:3px;"></span>
+            <div><b>SE / S / SO (Caldi) — Arancio:</b> Soleggiati e caldi; ottimi in autunno avanzato o dopo piogge fredde.</div>
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top:11px;">
+          <span>Fasce dei Boschi Liguri</span>
+          <span style="color:var(--accent);">Pulsante Boschi</span>
+        </div>
+        <div class="guide-list">
+          <div class="guide-item">
+            <span class="swatch" style="background:#16a34a; margin-top:3px;"></span>
+            <div><b>Faggete (820–1.500 m):</b> Estate e inizio autunno (<i>B. edulis</i>, <i>B. pinophilus</i>).</div>
+          </div>
+          <div class="guide-item">
+            <span class="swatch" style="background:#d97706; margin-top:3px;"></span>
+            <div><b>Castagneti / Querceti (380–820 m):</b> Fascia intermedia (<i>B. aestivalis</i>, <i>edulis</i>, <i>aereus</i>).</div>
+          </div>
+          <div class="guide-item">
+            <span class="swatch" style="background:#854d0e; margin-top:3px;"></span>
+            <div><b>Lecceta / Bosco Termofilo (150–380 m):</b> Fascia calda per <i>B. aereus</i> (Nero).</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", function() {
+      // === IMPOSTA QUI IL TUO PIN PERSONALE ===
+      const APP_PIN = "1234";
+      const STORAGE_KEY = "porcinoradar_unlocked_v1";
+
+      const pinScreen = document.getElementById("pin-screen");
+      const pinInput = document.getElementById("pin-input");
+      const pinSubmit = document.getElementById("pin-submit");
+      const pinError = document.getElementById("pin-error");
+      let appInitialized = false;
+
+      function unlockApp() {
+        pinScreen.style.display = "none";
+        localStorage.setItem(STORAGE_KEY, "true");
+        if (!appInitialized) {
+          appInitialized = true;
+          initRadarApp();
+        }
+      }
+
+      function checkPin() {
+        if (pinInput.value.trim() === APP_PIN) {
+          pinError.textContent = "";
+          unlockApp();
+        } else {
+          pinError.textContent = "PIN errato. Riprova.";
+          pinInput.value = "";
+          pinInput.focus();
+        }
+      }
+
+      pinSubmit.addEventListener("click", checkPin);
+      pinInput.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") checkPin();
+      });
+
+      document.getElementById("btn-lock").addEventListener("click", function() {
+        localStorage.removeItem(STORAGE_KEY);
+        pinInput.value = "";
+        pinScreen.style.display = "flex";
+        pinInput.focus();
+      });
+
+      if (localStorage.getItem(STORAGE_KEY) === "true") {
+        unlockApp();
+      } else {
+        pinInput.focus();
+      }
+
+      function initRadarApp() {
+        const BOSCHI_LIGURIA = [
+          { name: "Pigna / Buggio (Alpi Liguri)", lat: 43.965, lon: 7.665, habitat: "Faggeta e castagneto delle Alpi Liguri" },
+          { name: "Triora / Verdeggia", lat: 44.015, lon: 7.765, habitat: "Faggeta fresca d'alta quota" },
+          { name: "Mendatica / Colle di Nava", lat: 44.085, lon: 7.865, habitat: "Faggeta e abetaia alpina" },
+          { name: "Calizzano / Bardineto", lat: 44.235, lon: 8.115, habitat: "Castagneti e faggete dell'Alta Val Bormida" },
+          { name: "Colle del Melogno", lat: 44.234, lon: 8.198, habitat: "Faggeta monumentale e versanti ombrosi" },
+          { name: "Osiglia / Millesimo", lat: 44.295, lon: 8.205, habitat: "Castagneto da frutto e querceto" },
+          { name: "Altare / Colle di Cadibona", lat: 44.335, lon: 8.345, habitat: "Bosco misto castagno e faggio" },
+          { name: "Pontinvrea / Mioglia", lat: 44.445, lon: 8.435, habitat: "Castagneti e cerrete collinari" },
+          { name: "Sassello / Monte Beigua", lat: 44.479, lon: 8.491, habitat: "Castagneto, querceto e faggeta del Beigua" },
+          { name: "Urbe / Vara Superiore", lat: 44.485, lon: 8.585, habitat: "Faggeta e castagneto del Parco del Beigua" },
+          { name: "Tiglieto / Passo del Faiallo", lat: 44.465, lon: 8.635, habitat: "Faggeta esposta ai flussi umidi marini" },
+          { name: "Masone / Campo Ligure", lat: 44.515, lon: 8.715, habitat: "Castagneto e bosco misto Valle Stura" },
+          { name: "Piani di Praglia / Capanne Marcarolo", lat: 44.545, lon: 8.815, habitat: "Faggeta e querceto appenninico" },
+          { name: "Passo dei Giovi / Busalla", lat: 44.565, lon: 8.945, habitat: "Castagneto e carpineto Valle Scrivia" },
+          { name: "Valbrevenna / Monte Antola", lat: 44.575, lon: 9.135, habitat: "Faggeta sommitale e castagneti di fondovalle" },
+          { name: "Montoggio / Creto", lat: 44.515, lon: 9.045, habitat: "Castagneto misto Alta Valle Scrivia" },
+          { name: "Torriglia / Passo della Scoffera", lat: 44.518, lon: 9.158, habitat: "Castagneto e faggeta Alta Val Trebbia" },
+          { name: "Rovegno / Montebruno", lat: 44.576, lon: 9.268, habitat: "Castagneto misto a faggio Val Trebbia" },
+          { name: "Rezzoaglio / Lago delle Lame", lat: 44.525, lon: 9.395, habitat: "Faggeta e abetaia Parco dell'Aveto" },
+          { name: "Santo Stefano d'Aveto", lat: 44.548, lon: 9.451, habitat: "Faggeta pura d'alta quota" },
+          { name: "Passo del Bocco / Mezzanego", lat: 44.415, lon: 9.435, habitat: "Faggeta del Bocco e castagneti" },
+          { name: "Varese Ligure / Passo Cento Croci", lat: 44.415, lon: 9.618, habitat: "Faggeta e cerreta Alta Val di Vara" },
+          { name: "Sesta Godano / Passo del Bracco", lat: 44.285, lon: 9.645, habitat: "Castagneto e querceto termofilo" },
+          { name: "Zignago / Rocchetta di Vara", lat: 44.265, lon: 9.755, habitat: "Castagneti e boschi misti Val di Vara" }
+        ];
+
+        const LIGURIA_CENTER = [44.32, 8.75];
+        const LIGURIA_ZOOM = 9;
+
+        if (typeof L === "undefined") {
+          document.getElementById("top-zones-list").textContent = "Errore di caricamento mappa: controlla la connessione internet.";
+          return;
+        }
+
+        const map = L.map("map").setView(LIGURIA_CENTER, LIGURIA_ZOOM);
+
+        const topoLayer = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          maxNativeZoom: 17,
+          attribution: "© OpenTopoMap (CC-BY-SA)"
+        }).addTo(map);
+
+        const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "© OpenStreetMap"
+        });
+
+        const satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 18,
+          attribution: "© Esri"
+        });
+
+        const ForestBeltLayer = L.GridLayer.extend({
+          createTile: function(coords, done) {
+            const tile = document.createElement("canvas");
+            const size = this.getTileSize();
+            tile.width = size.x;
+            tile.height = size.y;
+            const ctx = tile.getContext("2d");
+
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            img.onload = function() {
+              const off = document.createElement("canvas");
+              off.width = size.x;
+              off.height = size.y;
+              const offCtx = off.getContext("2d");
+              offCtx.drawImage(img, 0, 0);
+
+              try {
+                const src = offCtx.getImageData(0, 0, size.x, size.y).data;
+                const dst = ctx.createImageData(size.x, size.y);
+                const d = dst.data;
+
+                for (let i = 0; i < src.length; i += 4) {
+                  const elev = (src[i] * 256 + src[i + 1] + src[i + 2] / 256) - 32768;
+
+                  if (elev >= 820 && elev <= 1550) {
+                    d[i] = 22; d[i + 1] = 163; d[i + 2] = 74; d[i + 3] = 125;
+                  } else if (elev >= 380 && elev < 820) {
+                    d[i] = 217; d[i + 1] = 119; d[i + 2] = 6; d[i + 3] = 115;
+                  } else if (elev >= 150 && elev < 380) {
+                    d[i] = 133; d[i + 1] = 77; d[i + 2] = 14; d[i + 3] = 105;
+                  } else {
+                    d[i + 3] = 0;
+                  }
+                }
+                ctx.putImageData(dst, 0, 0);
+              } catch (e) {}
+              done(null, tile);
+            };
+            img.onerror = function() { done(null, tile); };
+            img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${coords.z}/${coords.x}/${coords.y}.png`;
+            return tile;
+          }
+        });
+        const forestLayer = new ForestBeltLayer({ maxZoom: 18, maxNativeZoom: 14 });
+
+        const AspectGridLayer = L.GridLayer.extend({
+          createTile: function(coords, done) {
+            const tile = document.createElement("canvas");
+            const size = this.getTileSize();
+            tile.width = size.x;
+            tile.height = size.y;
+            const ctx = tile.getContext("2d");
+
+            if (coords.z < 11) {
+              done(null, tile);
+              return tile;
+            }
+
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            img.onload = function() {
+              const off = document.createElement("canvas");
+              off.width = size.x;
+              off.height = size.y;
+              const offCtx = off.getContext("2d");
+              offCtx.drawImage(img, 0, 0);
+
+              try {
+                const src = offCtx.getImageData(0, 0, size.x, size.y).data;
+                const dst = ctx.createImageData(size.x, size.y);
+                const d = dst.data;
+
+                function getElev(x, y) {
+                  const cx = Math.max(0, Math.min(size.x - 1, x));
+                  const cy = Math.max(0, Math.min(size.y - 1, y));
+                  const idx = (cy * size.x + cx) * 4;
+                  return (src[idx] * 256 + src[idx + 1] + src[idx + 2] / 256) - 32768;
+                }
+
+                for (let y = 0; y < size.y; y++) {
+                  for (let x = 0; x < size.x; x++) {
+                    const dzdx = (getElev(x + 1, y) - getElev(x - 1, y)) / 2;
+                    const dzdy = (getElev(x, y + 1) - getElev(x, y - 1)) / 2;
+                    const slope = Math.hypot(dzdx, dzdy);
+                    const outIdx = (y * size.x + x) * 4;
+
+                    if (slope < 0.15) {
+                      d[outIdx + 3] = 0;
+                      continue;
+                    }
+
+                    let deg = Math.atan2(dzdx, dzdy) * (180 / Math.PI);
+                    if (deg < 0) deg += 360;
+
+                    if (deg >= 337.5 || deg < 22.5) {
+                      d[outIdx] = 29; d[outIdx + 1] = 78; d[outIdx + 2] = 216; d[outIdx + 3] = 140;
+                    } else if ((deg >= 22.5 && deg < 67.5) || (deg >= 292.5 && deg < 337.5)) {
+                      d[outIdx] = 6; d[outIdx + 1] = 182; d[outIdx + 2] = 212; d[outIdx + 3] = 125;
+                    } else if ((deg >= 67.5 && deg < 112.5) || (deg >= 247.5 && deg < 292.5)) {
+                      d[outIdx] = 16; d[outIdx + 1] = 185; d[outIdx + 2] = 129; d[outIdx + 3] = 105;
+                    } else {
+                      d[outIdx] = 234; d[outIdx + 1] = 88; d[outIdx + 2] = 12; d[outIdx + 3] = 135;
+                    }
+                  }
+                }
+                ctx.putImageData(dst, 0, 0);
+              } catch (e) {}
+              done(null, tile);
+            };
+            img.onerror = function() { done(null, tile); };
+            img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${coords.z}/${coords.x}/${coords.y}.png`;
+            return tile;
+          }
+        });
+        const aspectLayer = new AspectGridLayer({ maxZoom: 18, maxNativeZoom: 14 });
+
+        const trailsLayer = L.tileLayer("https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          opacity: 0.85
+        });
+
+        const forestRoadsLayer = L.layerGroup();
+        let forestRoadsOn = false;
+        let lastRoadsBounds = "";
+
+        async function updateForestRoads() {
+          if (!forestRoadsOn) return;
+          const badge = document.getElementById("scan-status");
+          if (map.getZoom() < 13) {
+            forestRoadsLayer.clearLayers();
+            badge.textContent = "Zooma (>=13) per mulattiere";
+            return;
+          }
+
+          const b = map.getBounds();
+          const bboxKey = `${b.getSouth().toFixed(2)},${b.getWest().toFixed(2)},${b.getNorth().toFixed(2)},${b.getEast().toFixed(2)}`;
+          if (bboxKey === lastRoadsBounds) return;
+          lastRoadsBounds = bboxKey;
+
+          badge.textContent = "Caricamento mulattiere...";
+          const query = `[out:json][timeout:15];(way["highway"~"^(track|path|bridleway|footway)$"](${b.getSouth().toFixed(4)},${b.getWest().toFixed(4)},${b.getNorth().toFixed(4)},${b.getEast().toFixed(4)}););out geom;`;
+
+          try {
+            const res = await fetch("https://overpass-api.de/api/interpreter", {
+              method: "POST",
+              body: "data=" + encodeURIComponent(query)
+            });
+            const data = await res.json();
+            forestRoadsLayer.clearLayers();
+
+            (data.elements || []).forEach(function(el) {
+              if (!el.geometry || el.geometry.length < 2) return;
+              const latlngs = el.geometry.map(pt => [pt.lat, pt.lon]);
+              const hw = (el.tags && el.tags.highway) || "path";
+              const name = (el.tags && el.tags.name) ? el.tags.name : (hw === "track" ? "Strada forestale / Carrareccia" : "Mulattiera / Sentiero secondario");
+
+              const isTrack = hw === "track";
+              const line = L.polyline(latlngs, {
+                color: isTrack ? "#d97706" : "#ec4899",
+                weight: isTrack ? 3 : 2.5,
+                dashArray: isTrack ? "6, 5" : null,
+                opacity: 0.9
+              }).addTo(forestRoadsLayer);
+
+              line.bindTooltip(name, { sticky: true });
+            });
+
+            badge.textContent = "Mulattiere & Forestali attive";
+          } catch (err) {
+            badge.textContent = "Rete forestale occupata, riprova";
+          }
+        }
+
+        map.on("moveend", function() {
+          if (forestRoadsOn) updateForestRoads();
+        });
+
+        L.control.layers({
+          "Topografica (Curve di livello)": topoLayer,
+          "Mappa Stradale": osmLayer,
+          "Satellite": satLayer
+        }).addTo(map);
+
+        const radarLayer = L.layerGroup().addTo(map);
+        const inatLayer = L.layerGroup().addTo(map);
+        let activeMarker = null;
+        let gpxLayer = null;
+        let radarOn = true;
+        let forestsOn = false;
+        let aspectOn = false;
+        let inatOn = true;
+        let trailsOn = false;
+
+        map.on("click", function(e) {
+          selectPoint(e.latlng.lat, e.latlng.lng, "Punto Libero sul Versante", null);
+        });
+
+        document.getElementById("btn-reset").addEventListener("click", function() {
+          map.flyTo(LIGURIA_CENTER, LIGURIA_ZOOM);
+        });
+
+        document.getElementById("btn-radar").addEventListener("click", function() {
+          radarOn = !radarOn;
+          if (radarOn) {
+            radarLayer.addTo(map);
+            this.textContent = "Radar: ON";
+            this.classList.add("btn-active");
+          } else {
+            map.removeLayer(radarLayer);
+            this.textContent = "Radar: OFF";
+            this.classList.remove("btn-active");
+          }
+        });
+
+        document.getElementById("btn-forests").addEventListener("click", function() {
+          forestsOn = !forestsOn;
+          if (forestsOn) {
+            forestLayer.addTo(map);
+            this.textContent = "Boschi: ON";
+            this.classList.add("btn-active");
+          } else {
+            map.removeLayer(forestLayer);
+            this.textContent = "Boschi: OFF";
+            this.classList.remove("btn-active");
+          }
+        });
+
+        document.getElementById("btn-aspect").addEventListener("click", function() {
+          aspectOn = !aspectOn;
+          if (aspectOn) {
+            aspectLayer.addTo(map);
+            this.textContent = "Esposizione: ON";
+            this.classList.add("btn-active");
+            if (map.getZoom() < 11) map.setZoom(11);
+          } else {
+            map.removeLayer(aspectLayer);
+            this.textContent = "Esposizione: OFF";
+            this.classList.remove("btn-active");
+          }
+        });
+
+        document.getElementById("btn-trails").addEventListener("click", function() {
+          trailsOn = !trailsOn;
+          if (trailsOn) {
+            trailsLayer.addTo(map);
+            this.textContent = "Sentieri CAI: ON";
+            this.classList.add("btn-active");
+          } else {
+            map.removeLayer(trailsLayer);
+            this.textContent = "Sentieri CAI: OFF";
+            this.classList.remove("btn-active");
+          }
+        });
+
+        document.getElementById("btn-forest-roads").addEventListener("click", function() {
+          forestRoadsOn = !forestRoadsOn;
+          const leg = document.getElementById("legend-forest-roads");
+          if (forestRoadsOn) {
+            forestRoadsLayer.addTo(map);
+            leg.style.display = "block";
+            this.textContent = "Mulattiere/Forestali: ON";
+            this.classList.add("btn-active");
+            if (map.getZoom() < 13) map.setZoom(13);
+            else { lastRoadsBounds = ""; updateForestRoads(); }
+          } else {
+            map.removeLayer(forestRoadsLayer);
+            leg.style.display = "none";
+            this.textContent = "Mulattiere/Forestali: OFF";
+            this.classList.remove("btn-active");
+          }
+        });
+
+        document.getElementById("btn-inat").addEventListener("click", function() {
+          inatOn = !inatOn;
+          const leg = document.getElementById("legend-inat");
+          if (inatOn) {
+            inatLayer.addTo(map);
+            leg.style.display = "flex";
+            this.textContent = "iNaturalist: ON";
+            this.classList.add("btn-active");
+            if (inatLayer.getLayers().length === 0) loadInaturalist();
+          } else {
+            map.removeLayer(inatLayer);
+            leg.style.display = "none";
+            this.textContent = "iNaturalist: OFF";
+            this.classList.remove("btn-active");
+          }
+        });
+
+        document.getElementById("month-select").addEventListener("change", loadInaturalist);
+
+        document.getElementById("gpx-input").addEventListener("change", function(event) {
+          const file = event.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            const xml = new DOMParser().parseFromString(e.target.result, "text/xml");
+            const pts = Array.from(xml.querySelectorAll("trkpt, rtept")).map(function(pt) {
+              return [parseFloat(pt.getAttribute("lat")), parseFloat(pt.getAttribute("lon"))];
+            });
+            if (pts.length > 0) {
+              if (gpxLayer) map.removeLayer(gpxLayer);
+              gpxLayer = L.polyline(pts, { color: "#a855f7", weight: 4 }).addTo(map);
+              map.fitBounds(gpxLayer.getBounds());
+            } else {
+              alert("Nessuna traccia valida trovata nel file GPX.");
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        function computeIntegratedMushroomScore(params) {
+          const { smTop, smDeep, absorbedRain, wSpeed, wDir, vpd, tMin, tMax, terrain } = params;
+          let score = 0;
+          const notes = [];
+
+          if (smDeep >= 26) score += 20;
+          else if (smDeep >= 18) score += 12;
+          else score += 3;
+
+          if (smTop >= 24) score += 15;
+          else if (smTop >= 15) score += 9;
+          else score += 2;
+
+          if (absorbedRain >= 25 && absorbedRain <= 90) score += 22;
+          else if (absorbedRain >= 12) score += 14;
+          else if (absorbedRain > 90) score += 16;
+          else score += 2;
+
+          const isTramontana = (wDir >= 315 || wDir <= 65) && wSpeed >= 15;
+          if (isTramontana) score -= 8;
+          else if (wDir >= 110 && wDir <= 220) score += 10;
+          else score += 6;
+
+          if (vpd <= 0.85) score += 8;
+          else if (vpd <= 1.3) score += 4;
+
+          if (tMin >= 8 && tMax <= 26) score += 13;
+          else if (tMin >= 5 && tMax <= 29) score += 7;
+          else score += 1;
+
+          if (terrain) {
+            const { elev, aspectName, slopeDeg } = terrain;
+            const isHot = tMax >= 24;
+            const isCool = tMin < 11 || tMax <= 18;
+            let microDelta = 0;
+
+            if (slopeDeg < 2) {
+              microDelta += 6;
+              notes.push("Conca/Falsopiano (+6): trattiene bene l'umidità");
+            } else if (aspectName === "NORD-EST") {
+              microDelta += 10;
+              notes.push("Versante NE (+10): esposizione del mattino ideale ed equilibrata");
+            } else if (aspectName === "NORD") {
+              if (isHot) { microDelta += 11; notes.push("Versante N (+11): ombra fresca preziosa con queste temperature"); }
+              else if (isCool) { microDelta -= 9; notes.push("Versante N (-9): troppo freddo/ombroso con clima fresco"); }
+              else { microDelta += 4; notes.push("Versante N (+4): mantiene buona umidità"); }
+            } else if (aspectName === "NORD-OVEST") {
+              if (isHot) { microDelta += 6; notes.push("Versante NO (+6): fresco al mattino"); }
+              else if (isCool) { microDelta -= 4; notes.push("Versante NO (-4): poco soleggiamento utile"); }
+              else { microDelta += 5; notes.push("Versante NO (+5): buono in fase intermedia"); }
+            } else if (aspectName.includes("SUD")) {
+              if (isHot) { microDelta -= 12; notes.push("Versante " + aspectName + " (-12): troppo caldo/secco, rischi disseccamento"); }
+              else if (isCool) { microDelta += 11; notes.push("Versante " + aspectName + " (+11): soleggiamento ottimo per scaldare il micelio"); }
+              else { microDelta += 3; notes.push("Versante " + aspectName + " (+3): buon tepore"); }
+            } else {
+              microDelta += 5;
+              notes.push("Versante " + aspectName + " (+5): esposizione intermedia");
+            }
+
+            if (isTramontana && slopeDeg >= 3) {
+              if (aspectName.includes("NORD")) { microDelta -= 7; notes.push("Esposto a Tramontana (-7): vento diretto sul pendio"); }
+              else if (aspectName.includes("SUD")) { microDelta += 6; notes.push("Riparato dalla Tramontana (+6): sottovento al crinale"); }
+            }
+
+            if (elev >= 820 && elev <= 1500) {
+              if (isHot) { microDelta += 6; notes.push("Faggeta " + elev + "m (+6): fascia ideale con il caldo"); }
+              else if (tMin < 7) { microDelta -= 8; notes.push("Quota " + elev + "m (-8): troppo freddo in alta fascia"); }
+            } else if (elev >= 380 && elev < 820) {
+              microDelta += 5;
+              notes.push("Castagneto/Querceto " + elev + "m (+5): fascia produttiva");
+            } else if (elev >= 150 && elev < 380) {
+              if (isHot) { microDelta -= 7; notes.push("Fascia bassa " + elev + "m (-7): caldo eccessivo"); }
+              else if (isCool && tMin >= 8) { microDelta += 6; notes.push("Bosco termofilo " + elev + "m (+6): ideale con clima fresco"); }
+            }
+
+            score += microDelta;
+          } else {
+            score += 6;
+          }
+
+          return { score: Math.max(0, Math.min(100, Math.round(score))), notes };
+        }
+
+        function getColorByScore(score) {
+          if (score >= 70) return "#10b981";
+          if (score >= 45) return "#f59e0b";
+          return "#ef4444";
+        }
+
+        function classifyLiguriaForestByElevation(elev) {
+          if (elev >= 1350) return "Faggeta sommitale / Brughiera d'alta quota (" + elev + " m)";
+          if (elev >= 820) return "Fascia della Faggeta appenninica (" + elev + " m) — ideale per B. edulis e B. pinophilus";
+          if (elev >= 380) return "Fascia del Castagneto e Querceto collinare (" + elev + " m) — ideale per B. aestivalis, B. edulis e B. aereus";
+          if (elev >= 150) return "Bosco misto termofilo / Lecceta e Roverella (" + elev + " m) — ideale per B. aereus";
+          return "Fascia costiera / Fondovalle (" + elev + " m)";
+        }
+
+        async function scanAllLiguriaWoods() {
+          const badge = document.getElementById("scan-status");
+          const topList = document.getElementById("top-zones-list");
+          badge.textContent = "Scansione 24 boschi...";
+
+          const lats = BOSCHI_LIGURIA.map(b => b.lat).join(",");
+          const lons = BOSCHI_LIGURIA.map(b => b.lon).join(",");
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,wind_speed_10m,wind_direction_10m,vapour_pressure_deficit,soil_moisture_0_to_7cm,soil_moisture_7_to_28cm&hourly=precipitation&daily=temperature_2m_max,temperature_2m_min&past_days=10&forecast_days=1&timezone=Europe%2FRome`;
+
+          try {
+            const res = await fetch(url);
+            const raw = await res.json();
+            const results = Array.isArray(raw) ? raw : [raw];
+            const evaluated = [];
+
+            radarLayer.clearLayers();
+
+            results.forEach(function(data, i) {
+              const bosco = BOSCHI_LIGURIA[i];
+              if (!bosco || !data || !data.current) return;
+
+              const cur = data.current;
+              const smTop = Math.round((cur.soil_moisture_0_to_7cm || 0) * 100);
+              const smDeep = Math.round((cur.soil_moisture_7_to_28cm || 0) * 100);
+
+              let absorbed = 0;
+              ((data.hourly && data.hourly.precipitation) || []).forEach(function(mm) {
+                if (mm > 0) absorbed += Math.min(mm, 8);
+              });
+
+              const mins = (data.daily && data.daily.temperature_2m_min) || [10];
+              const maxs = (data.daily && data.daily.temperature_2m_max) || [18];
+              const tMin = Math.min(...mins.slice(-2));
+              const tMax = Math.max(...maxs.slice(-2));
+
+              const { score } = computeIntegratedMushroomScore({
+                smTop, smDeep, absorbedRain: absorbed,
+                wSpeed: cur.wind_speed_10m || 0, wDir: cur.wind_direction_10m || 0,
+                vpd: cur.vapour_pressure_deficit || 0, tMin, tMax, terrain: null
+              });
+              const color = getColorByScore(score);
+
+              evaluated.push({ ...bosco, score, color, smDeep, absorbed });
+
+              const circle = L.circleMarker([bosco.lat, bosco.lon], {
+                radius: 10, color: "#ffffff", weight: 2, fillColor: color, fillOpacity: 0.9
+              }).addTo(radarLayer);
+
+              circle.bindTooltip(`<b>${bosco.name}</b> • Indice base: ${score}/100`, { direction: "top" });
+              circle.on("click", function(e) {
+                L.DomEvent.stopPropagation(e);
+                selectPoint(bosco.lat, bosco.lon, bosco.name, bosco.habitat);
+              });
+            });
+
+            evaluated.sort((a, b) => b.score - a.score);
+            topList.innerHTML = "";
+            evaluated.slice(0, 5).forEach(function(item) {
+              const row = document.createElement("div");
+              row.className = "ranking-item";
+              row.innerHTML = `
+                <div>
+                  <div style="font-weight:600; color:#f1f5f9; font-size:0.86rem;">${item.name}</div>
+                  <div style="font-size:0.75rem; color:#94a3b8;">Suolo: ${item.smDeep}% • Pioggia utile: ${item.absorbed.toFixed(0)} mm</div>
+                </div>
+                <span class="score-badge" style="background:${item.color}25; color:${item.color}; border:1px solid ${item.color}60;">
+                  ${item.score}/100
+                </span>
+              `;
+              row.addEventListener("click", function() {
+                map.flyTo([item.lat, item.lon], 13);
+                selectPoint(item.lat, item.lon, item.name, item.habitat);
+              });
+              topList.appendChild(row);
+            });
+
+            badge.textContent = `Radar Live Attivo (${evaluated.length} aree)`;
+          } catch (err) {
+            badge.textContent = "Radar parziale";
+            topList.textContent = "Scansione multipla rallentata. Clicca su un punto qualsiasi della mappa per scaricare i dati diretti.";
+          }
+        }
+
+        async function fetchLocalTerrainData(lat, lon) {
+          const d = 0.0008;
+          const pts = [[lat, lon], [lat + d, lon], [lat - d, lon], [lat, lon + d], [lat, lon - d]];
+          const lats = pts.map(p => p[0].toFixed(5)).join(",");
+          const lons = pts.map(p => p[1].toFixed(5)).join(",");
+          try {
+            const res = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lons}`);
+            const data = await res.json();
+            const e = data.elevation || [];
+            if (e.length < 5) return null;
+
+            const elev = Math.round(e[0]);
+            const dzdy = (e[1] - e[2]) / 170;
+            const dzdx = (e[3] - e[4]) / 130;
+            const slopeDeg = Math.round(Math.atan(Math.hypot(dzdx, dzdy)) * (180 / Math.PI));
+
+            let aspectDeg = Math.atan2(-dzdx, -dzdy) * (180 / Math.PI);
+            if (aspectDeg < 0) aspectDeg += 360;
+
+            const dirs = ["NORD", "NORD-EST", "EST", "SUD-EST", "SUD", "SUD-OVEST", "OVEST", "NORD-OVEST"];
+            const aspectName = slopeDeg < 2 ? "PIANEGGIANTE / CONCA" : dirs[Math.round(aspectDeg / 45) % 8];
+
+            return { elev, aspectName, slopeDeg };
+          } catch (err) { return null; }
+        }
+
+        async function selectPoint(lat, lon, title, habitat) {
+          if (activeMarker) map.removeLayer(activeMarker);
+          activeMarker = L.marker([lat, lon]).addTo(map)
+            .bindPopup(`<b>${title}</b><br>Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)}`)
+            .openPopup();
+
+          document.getElementById("telemetry-panel").style.display = "flex";
+          document.getElementById("coords-label").textContent = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+          document.getElementById("zone-name").textContent = title;
+          document.getElementById("zone-habitat").textContent = habitat || "Analisi fascia forestale in corso...";
+          document.getElementById("terrain-pills").innerHTML = `<span class="pill pill-warn">Incrocio quota, esposizione e meteo...</span>`;
+          document.getElementById("microclimate-breakdown").style.display = "none";
+          document.getElementById("rain-total").textContent = "Aggiornamento...";
+
+          const qEnc = encodeURIComponent(title);
+          document.getElementById("external-links").innerHTML = `
+            <a href="https://srvcarto.regione.liguria.it/geoviewer2/pages/apps/geoportale/index.html" target="_blank" rel="noopener">Carta Tipi Forestali Liguria</a>
+            <a href="https://omirl.regione.liguria.it/" target="_blank" rel="noopener">Centraline ARPAL OMIRL</a>
+            <a href="https://it.wikiloc.com/percorsi/escursionismo/italia/liguria?q=${qEnc}" target="_blank" rel="noopener">Tracce Wikiloc</a>
+            <a href="https://www.gulliver.it/ricerca/?q=${qEnc}" target="_blank" rel="noopener">Relazioni Gulliver</a>
+          `;
+
+          const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,vapour_pressure_deficit,soil_moisture_0_to_7cm,soil_moisture_7_to_28cm&hourly=precipitation&daily=temperature_2m_max,temperature_2m_min&past_days=10&forecast_days=1&timezone=Europe%2FRome`;
+
+          try {
+            const [terrain, weatherRes] = await Promise.all([fetchLocalTerrainData(lat, lon), fetch(weatherUrl)]);
+            const data = await weatherRes.json();
+            const cur = data.current;
+
+            if (terrain) {
+              let pillClass = "pill-ok";
+              let note = "Soleggiamento intermedio";
+              if (terrain.slopeDeg < 2) { pillClass = "pill-ok"; note = "Conca/Falsopiano: trattiene umidità"; }
+              else if (terrain.aspectName === "NORD-EST") { pillClass = "pill-blue"; note = "Versante del mattino: equilibrio ideale"; }
+              else if (terrain.aspectName === "NORD-OVEST") { pillClass = "pill-blue"; note = "Versante della sera: fresco al mattino"; }
+              else if (terrain.aspectName === "NORD") { pillClass = "pill-blue"; note = "Versante d'ombra: freddo/umido"; }
+              else if (terrain.aspectName.includes("SUD")) { pillClass = "pill-warn"; note = "Versante caldo"; }
+
+              document.getElementById("terrain-pills").innerHTML = `
+                <span class="pill ${pillClass}">Quota ${terrain.elev} m • Versante ${terrain.aspectName} (${note}, pend. ${terrain.slopeDeg}°)</span>
+              `;
+              if (!habitat) document.getElementById("zone-habitat").textContent = classifyLiguriaForestByElevation(terrain.elev);
+            }
+
+            const smTop = Math.round((cur.soil_moisture_0_to_7cm || 0) * 100);
+            const smDeep = Math.round((cur.soil_moisture_7_to_28cm || 0) * 100);
+            document.getElementById("soil-top").textContent = `${smTop}%`;
+            document.getElementById("soil-deep").textContent = `${smDeep}%`;
+
+            document.getElementById("soil-top-status").innerHTML = smTop >= 25
+              ? `<span class="pill pill-ok">Lettiera ben umida</span>`
+              : smTop >= 16 ? `<span class="pill pill-warn">In asciugatura</span>`
+              : `<span class="pill pill-bad">Lettiera secca</span>`;
+
+            document.getElementById("soil-deep-status").innerHTML = smDeep >= 26
+              ? `<span class="pill pill-ok">Riserva idrica ottima</span>`
+              : smDeep >= 18 ? `<span class="pill pill-warn">Umidità discreta</span>`
+              : `<span class="pill pill-bad">Terreno arido in profondità</span>`;
+
+            const hourlyRain = (data.hourly && data.hourly.precipitation) || [];
+            let absorbed = 0, runoff = 0;
+            hourlyRain.forEach(function(mm) {
+              if (mm > 0) {
+                if (mm <= 8) absorbed += mm;
+                else { absorbed += 8; runoff += (mm - 8); }
+              }
+            });
+            const totalRain = absorbed + runoff;
+            document.getElementById("rain-total").textContent = `${totalRain.toFixed(1)} mm totali`;
+            document.getElementById("rain-detail").textContent =
+              `Pioggia utile assorbita: ${absorbed.toFixed(1)} mm • Ruscellamento rapido: ${runoff.toFixed(1)} mm`;
+
+            const wSpeed = Math.round(cur.wind_speed_10m || 0);
+            const wDir = cur.wind_direction_10m || 0;
+            const dirs = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+            const dirText = dirs[Math.round(wDir / 45) % 8];
+            document.getElementById("wind-val").textContent = `${wSpeed} km/h (${dirText})`;
+
+            const isTramontana = (wDir >= 315 || wDir <= 65) && wSpeed >= 15;
+            const isScirocco = (wDir >= 110 && wDir <= 220);
+            document.getElementById("wind-status").innerHTML = isTramontana
+              ? `<span class="pill pill-bad">Tramontana/Grecale: asciuga il bosco</span>`
+              : isScirocco ? `<span class="pill pill-ok">Flusso meridionale umido</span>`
+              : `<span class="pill pill-warn">Ventilazione neutra / debole</span>`;
+
+            const vpd = (cur.vapour_pressure_deficit || 0).toFixed(2);
+            document.getElementById("vpd-val").textContent = `${vpd} kPa`;
+            document.getElementById("vpd-status").innerHTML = vpd <= 0.8
+              ? `<span class="pill pill-ok">Aria umida (bassa evaporazione)</span>`
+              : vpd <= 1.3 ? `<span class="pill pill-warn">Evaporazione moderata</span>`
+              : `<span class="pill pill-bad">Aria molto secca</span>`;
+
+            const tNow = (cur.temperature_2m || 0).toFixed(1);
+            const tMin = Math.min(...data.daily.temperature_2m_min.slice(-2)).toFixed(1);
+            const tMax = Math.max(...data.daily.temperature_2m_max.slice(-2)).toFixed(1);
+            document.getElementById("temp-val").textContent = `${tNow} °C (Min ${tMin}° / Max ${tMax}°)`;
+            document.getElementById("temp-detail").textContent = (tMin >= 8 && tMax <= 26)
+              ? "Finestra termica attiva: temperature favorevoli allo sviluppo del Porcino."
+              : tMin < 8 ? "Sotto soglia termica (minore di 8°C notturni): micelio a riposo."
+              : "Caldo elevato (oltre 26°C): preferire faggete fresche o versanti esposti a Nord.";
+
+            const integrated = computeIntegratedMushroomScore({
+              smTop, smDeep, absorbedRain: absorbed, wSpeed, wDir,
+              vpd: parseFloat(vpd), tMin: parseFloat(tMin), tMax: parseFloat(tMax), terrain
+            });
+
+            const color = getColorByScore(integrated.score);
+            const badge = document.getElementById("point-score-badge");
+            badge.textContent = `${integrated.score}/100`;
+            badge.style.background = `${color}25`;
+            badge.style.color = color;
+            badge.style.border = `1px solid ${color}60`;
+
+            if (integrated.notes.length > 0) {
+              const box = document.getElementById("microclimate-breakdown");
+              box.style.display = "block";
+              box.innerHTML = `<b>Incrocio Microclima Pendio:</b> ` + integrated.notes.join(" • ");
+            }
+          } catch (err) {
+            document.getElementById("rain-detail").textContent = "Errore nel recupero dati meteo.";
+          }
+        }
+
+        async function loadInaturalist() {
+          inatLayer.clearLayers();
+          const month = document.getElementById("month-select").value;
+          let url = `https://api.inaturalist.org/v1/observations?taxon_id=48701&place_id=10256&quality_grade=research,needs_id&per_page=200`;
+          if (month) url += `&month=${month}`;
+
+          try {
+            const res = await fetch(url);
+            const data = await res.json();
+            (data.results || []).forEach(function(obs) {
+              if (obs.geojson && obs.geojson.coordinates) {
+                const lon = obs.geojson.coordinates[0];
+                const lat = obs.geojson.coordinates[1];
+                const species = obs.taxon ? (obs.taxon.preferred_common_name || obs.taxon.name) : "Boletus sp.";
+                const date = obs.observed_on || "Data n/d";
+                const img = obs.photos && obs.photos[0] ? `<br><img src="${obs.photos[0].url}" style="width:120px;border-radius:6px;margin-top:6px;">` : "";
+                L.circleMarker([lat, lon], {
+                  radius: 5, color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.85, weight: 1
+                })
+                .bindPopup(`<b>Storico iNaturalist: ${species}</b><br>Data: ${date}${img}`)
+                .addTo(inatLayer);
+              }
+            });
+          } catch (e) {}
+        }
+
+        setTimeout(function() {
+          map.invalidateSize();
+          scanAllLiguriaWoods();
+          loadInaturalist();
+        }, 200);
+      }
+    });
+  </script>
+</body>
+</html>
