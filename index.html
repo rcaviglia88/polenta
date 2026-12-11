@@ -71,6 +71,10 @@
     .workspace { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     #map { flex: 1; width: 100%; z-index: 1; background: #cbd5e1; }
 
+    /* FUSIONE TRASPARENTE PER LASCIARE MULATTIERE E SENTIERI NITIDI SOTTO I COLORI */
+    .terrain-blend-osm { mix-blend-mode: multiply; }
+    .terrain-blend-sat { mix-blend-mode: normal; }
+
     /* TASTI RAPIDI MAPPA ESSENZIALI */
     .map-fab-group {
       position: absolute; right: 10px; top: 10px; z-index: 800;
@@ -78,15 +82,16 @@
     }
     .fab-btn {
       background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148,163,184,0.35);
-      color: #fff; padding: 8px 10px; border-radius: 11px; font-size: 11px; font-weight: 800;
+      color: #fff; padding: 7px 10px; border-radius: 11px; font-size: 11px; font-weight: 800;
       cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.45);
       display: flex; align-items: center; gap: 5px;
     }
     .fab-btn.gps-active { background: #0369a1; border-color: #38bdf8; }
     .fab-btn.car-set { border-color: #f59e0b; color: #fcd34d; }
     .fab-btn.overlay-on { background: rgba(16,185,129,0.28); border-color: #10b981; color: #6ee7b7; }
+    .fab-btn.cai-on { background: rgba(239,68,68,0.25); border-color: #ef4444; color: #fca5a5; }
 
-    /* BADGE DISTANZA AUTO / STATO OFFLINE */
+    /* BADGE DISTANZA AUTO */
     #car-badge {
       position: absolute; left: 10px; bottom: 12px; z-index: 800;
       background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(245,158,11,0.45);
@@ -94,15 +99,19 @@
       display: none; align-items: center; gap: 6px; backdrop-filter: blur(6px);
     }
 
-    /* LEGENDA COLORI A SCOMPARSA (NASCOSTA DI DEFAULT) */
+    /* LEGENDA & SPUNTE LAYER A SCOMPARSA (NASCOSTA DI DEFAULT) */
     #map-legend-box {
       position: absolute; left: 10px; top: 10px; z-index: 800;
-      background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(148,163,184,0.35);
-      border-radius: 12px; padding: 9px 11px; max-width: 220px;
-      backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(148,163,184,0.38);
+      border-radius: 12px; padding: 10px 11px; width: 235px; max-height: 72%; overflow-y: auto;
+      backdrop-filter: blur(8px); box-shadow: 0 4px 16px rgba(0,0,0,0.55);
       display: none; font-size: 11px;
     }
-    .legend-row { display: flex; align-items: center; gap: 7px; margin-top: 5px; color: #e2e8f0; }
+    .legend-sec-title { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #94a3b8; margin-top: 7px; margin-bottom: 3px; }
+    .legend-check-row {
+      display: flex; align-items: center; gap: 7px; padding: 3px 0; color: #f8fafc; cursor: pointer; user-select: none;
+    }
+    .legend-check-row input { accent-color: #10b981; width: 14px; height: 14px; cursor: pointer; }
     .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.45); }
 
     /* POP-UP IMMEDIATO COMPATTO AL TOCCO */
@@ -272,22 +281,35 @@
         <span id="car-dist-lbl">-- m</span>
       </div>
 
-      <!-- LEGENDA COLORI A SCOMPARSA (NASCOSTA DI DEFAULT) -->
+      <!-- LEGENDA & SPUNTE LAYER A SCOMPARSA (NASCOSTA DI DEFAULT, TUTTO APERTO DI DEFAULT) -->
       <div id="map-legend-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#fff;">
-          <span id="legend-title">Legenda Colori</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#fff;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:5px;">
+          <span>Legenda & Filtri Mappa</span>
           <button onclick="toggleLegendBox(false)" style="background:none;border:none;color:#94a3b8;font-weight:800;font-size:14px;cursor:pointer;">✕</button>
         </div>
-        <div id="legend-content"></div>
+
+        <div class="legend-sec-title">Versanti (Esposizione DEM)</div>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','N',this.checked)"><span class="legend-dot" style="background:#2563eb;"></span><span>Nord / N-O (Fresco)</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','NE',this.checked)"><span class="legend-dot" style="background:#7c3aed;"></span><span>Nord-Est (Mattino)</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','EO',this.checked)"><span class="legend-dot" style="background:#d97706;"></span><span>Est / Ovest (Intermedio)</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','S',this.checked)"><span class="legend-dot" style="background:#dc2626;"></span><span>Sud / S-E / S-O (Caldo)</span></label>
+
+        <div class="legend-sec-title">Boschi (Copertura & Quota)</div>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','QUERCIA',this.checked)"><span class="legend-dot" style="background:#ca8a04;"></span><span>Quercia / Cerro</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','CASTAGNO',this.checked)"><span class="legend-dot" style="background:#b45309;"></span><span>Castagno</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','FAGGIO',this.checked)"><span class="legend-dot" style="background:#059669;"></span><span>Faggio</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','ABETE',this.checked)"><span class="legend-dot" style="background:#0f766e;"></span><span>Abete / Conifere</span></label>
       </div>
 
       <!-- TASTI ESSENZIALI SULLA MAPPA -->
       <div class="map-fab-group">
         <button id="btn-center-gps" class="fab-btn gps-active" onclick="centerOnUser()">🎯 Centrami</button>
         <button id="btn-car" class="fab-btn" onclick="toggleCarPin()">🚗 Auto</button>
-        <button id="btn-layer" class="fab-btn" onclick="toggleBaseMap()">🗺️ OSM Sentieri</button>
-        <button id="btn-color-mode" class="fab-btn" onclick="cycleColorOverlay()">🎨 Colori: Off</button>
-        <button id="btn-legend-toggle" class="fab-btn" style="display:none;" onclick="toggleLegendBox()">ℹ️ Legenda</button>
+        <button id="btn-layer" class="fab-btn" onclick="toggleBaseMap()">🗺️ OSM Mulattiere</button>
+        <button id="btn-cai" class="fab-btn cai-on" onclick="toggleCaiTrails()">🥾 Sentieri CAI: ON</button>
+        <button id="btn-toggle-aspect" class="fab-btn" onclick="toggleTerrainMode('aspect')">🧭 Versanti: Off</button>
+        <button id="btn-toggle-forest" class="fab-btn" onclick="toggleTerrainMode('forest')">🌲 Boschi: Off</button>
+        <button id="btn-legend-toggle" class="fab-btn" onclick="toggleLegendBox()">ℹ️ Legenda / Spunte</button>
       </div>
 
       <!-- CASSETTO INFERIORE CON MANIGLIA DEDICATA -->
@@ -399,16 +421,13 @@
             </button>
             <div id="guide-body" class="guide-list" style="display:none;">
               <div class="guide-item">
-                <b>Curva di Buttata (Pioggia 14gg):</b> Il porcino non nasce il giorno dopo la pioggia. Giorni 1–3 = incubazione; giorni 4–6 = primi boccioli nei punti caldi; <b>giorni 7–13 = picco reale della buttata</b>; oltre 14 giorni = esaurimento.
+                <b>Sentieri CAI & Mulattiere:</b> La cartografia base <b>OSM Mulattiere</b> mostra in trattino tutte le carrarecce forestali e i sentieri non segnati; il tasto <b>🥾 Sentieri CAI</b> sovrappone in rosso la rete escursionistica CAI/FIE con i numeri dei segnavia.
               </div>
               <div class="guide-item" style="border-left-color:#38bdf8;">
-                <b>Incrocio Quota DEM + Versante + Stagione:</b> In estate premia i versanti <b>Nord / Nord-Ovest sopra i 900m</b>; in primavera e inizio autunno premia <b>Est / Sud-Est tra 400 e 850m</b>. Sotto <b>7°C del suolo</b> (inverno) l'indice scende automaticamente in riposo vegetativo.
+                <b>Versanti & Boschi Indipendenti (Tutto Aperto di Default):</b> Puoi accendere <b>🧭 Versanti</b>, <b>🌲 Boschi</b> o <b>entrambi contemporaneamente</b>. Nessuna zona viene tagliata fuori: se vuoi filtrare singole esposizioni o essenze usa le spunte in <b>ℹ️ Legenda / Spunte</b>.
               </div>
               <div class="guide-item" style="border-left-color:#ef4444;">
-                <b>Effetto Vento (Tramontana / Föhn):</b> Raffiche oltre 25–30 km/h da Nord/Nord-Ovest asciugano lo strato superficiale dell'humus e frenano la nascita anche dopo piogge abbondanti.
-              </div>
-              <div class="guide-item" style="border-left-color:#10b981;">
-                <b>Colori su Tutto il Territorio:</b> Usa <b>🎨 Colori</b> per visualizzare l'esposizione reale dei versanti o le fasce altimetriche dei boschi su tutta la mappa inquadrata (anche offline).
+                <b>Curva Pioggia 14gg + Vento + Stagione:</b> Giorni 1–3 = incubazione; <b>giorni 7–13 = picco buttata</b>. Sotto <b>7–8°C del suolo</b> (inverno) o con vento secco >26 km/h l'indice scende automaticamente.
               </div>
             </div>
           </div>
@@ -479,7 +498,7 @@
     document.getElementById('lock-screen').classList.remove('hidden');
   }
 
-  // DATABASE 22 ZONE DI RIFERIMENTO (SOLO COORDINATE, QUOTA, ESPOSIZIONE, BOSCO E SUOLO — NESSUN DATO METEO FINTO!)
+  // DATABASE 22 ZONE DI RIFERIMENTO (SOLO COORDINATE, QUOTA, ESPOSIZIONE, BOSCO E SUOLO)
   const SPOTS_RADAR = [
     { name: "Piani di Praglia / Marcarolo", reg: "Liguria", lat: 44.515, lng: 8.812, elev: 820, aspect: "N-NO", forest: "Faggio / Castagno", soil: "Ofiolitico e siliceo sub-acido, humus fresco con muschio nelle vallecole" },
     { name: "Sassello / Foresta Deiva", reg: "Liguria", lat: 44.478, lng: 8.491, elev: 650, aspect: "N", forest: "Faggio / Abete", soil: "Suolo bruno acido profondo, lettiera mista aghi/foglie ad alta ritenzione idrica" },
@@ -505,8 +524,8 @@
     { name: "Garfagnana / Passo delle Radici", reg: "Toscana", lat: 44.205, lng: 10.485, elev: 1350, aspect: "NO", forest: "Faggio / Abete", soil: "Suolo siliceo montano profondo ad altissima ritenzione idrica" }
   ];
 
-  // MAPPA: OpenStreetMap HOT (sentieri + curve) + Esri Satellite
-  const map = L.map('map', { zoomControl: false }).setView([44.48, 9.05], 10);
+  // MAPPA: OpenStreetMap HOT (sentieri + mulattiere) + Esri Satellite + Rete Sentieri CAI Waymarked Trails
+  const map = L.map('map', { zoomControl: false }).setView([44.48, 9.05], 11);
 
   const osmHotLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
     maxZoom: 19,
@@ -527,6 +546,31 @@
     attribution: '© Esri Satellite'
   });
 
+  // LAYER SENTIERI ESCURSIONISTICI CAI / FIE CON SEGNAVIA NUMERATI (ACCESO DI DEFAULT)
+  const caiTrailsLayer = L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    zIndex: 620,
+    opacity: 0.92,
+    attribution: '© Waymarked Trails CAI'
+  }).addTo(map);
+
+  let caiActive = true;
+  function toggleCaiTrails() {
+    caiActive = !caiActive;
+    const btn = document.getElementById('btn-cai');
+    if (caiActive) {
+      caiTrailsLayer.addTo(map);
+      btn.textContent = '🥾 Sentieri CAI: ON';
+      btn.classList.add('cai-on');
+      showToast("Sentieri CAI / FIE accesi");
+    } else {
+      map.removeLayer(caiTrailsLayer);
+      btn.textContent = '🥾 Sentieri CAI: Off';
+      btn.classList.remove('cai-on');
+      showToast("Sentieri CAI spenti (mulattiere OSM visibili)");
+    }
+  }
+
   let isSat = false;
   function toggleBaseMap() {
     isSat = !isSat;
@@ -535,22 +579,31 @@
       map.removeLayer(osmHotLayer);
       satLayer.addTo(map);
       btn.textContent = '🛰️ Satellite';
+      terrainOverlayLayer.getContainer()?.classList.remove('terrain-blend-osm');
+      terrainOverlayLayer.getContainer()?.classList.add('terrain-blend-sat');
     } else {
       map.removeLayer(satLayer);
       osmHotLayer.addTo(map);
-      btn.textContent = '🗺️ OSM Sentieri';
+      btn.textContent = '🗺️ OSM Mulattiere';
+      terrainOverlayLayer.getContainer()?.classList.remove('terrain-blend-sat');
+      terrainOverlayLayer.getContainer()?.classList.add('terrain-blend-osm');
     }
   }
 
-  // LAYER CONTINUO DEM REALE (AWS TERRARIUM 30M) SU TUTTO IL TERRITORIO INQUADRATO
-  // Disegna esposizione reale dei versanti e fasce boschive su ogni pixel della cartina visibile!
-  const COLOR_MODES = ['OFF', 'ASPECT', 'FOREST'];
-  let colorModeIdx = 0;
+  // STATO INDIPENDENTE PER VERSANTI E BOSCHI (TUTTO APERTO DI DEFAULT QUANDO ACCESO)
+  const terrainState = {
+    showAspect: false,
+    showForest: false,
+    subAspect: { N: true, NE: true, EO: true, S: true },
+    subForest: { QUERCIA: true, CASTAGNO: true, FAGGIO: true, ABETE: true }
+  };
 
   function decodeTerrariumElev(r, g, b) {
     return (r * 256 + g + b / 256) - 32768;
   }
 
+  // LAYER CONTINUO DEM REALE SU TUTTO IL TERRITORIO INQUADRATO
+  // Supporta Versanti da soli, Boschi da soli, o entrambi combinati contemporaneamente senza tagliare nulla!
   const TerrainColorGrid = L.GridLayer.extend({
     createTile: function(coords, done) {
       const tile = document.createElement('canvas');
@@ -559,13 +612,11 @@
       tile.height = size.y;
       tile.style.pointerEvents = 'none';
 
-      const mode = COLOR_MODES[colorModeIdx];
-      if (mode === 'OFF') {
+      if (!terrainState.showAspect && !terrainState.showForest) {
         setTimeout(() => done(null, tile), 0);
         return tile;
       }
 
-      // Limitiamo z max a 14 per AWS Terrarium (risoluzione ~10-30m perfetta e veloci)
       const dz = Math.min(coords.z, 14);
       const scale = Math.pow(2, coords.z - dz);
       const tx = Math.floor(coords.x / scale);
@@ -596,13 +647,13 @@
             const elev = decodeTerrariumElev(srcData[idx], srcData[idx + 1], srcData[idx + 2]);
             const oIdx = (py * 256 + px) * 4;
 
-            // Mare o pianura bassissima (< 35m): trasparente
             if (elev < 35) {
               out[oIdx + 3] = 0;
               continue;
             }
 
-            if (mode === 'ASPECT') {
+            let aspRgb = null;
+            if (terrainState.showAspect) {
               const idxL = (sy * 256 + (sx - 1)) * 4;
               const idxR = (sy * 256 + (sx + 1)) * 4;
               const idxU = ((sy - 1) * 256 + sx) * 4;
@@ -613,43 +664,53 @@
               const dzdy = decodeTerrariumElev(srcData[idxD], srcData[idxD + 1], srcData[idxD + 2]) -
                            decodeTerrariumElev(srcData[idxU], srcData[idxU + 1], srcData[idxU + 2]);
 
-              if (Math.hypot(dzdx, dzdy) < 1.2) {
-                // Crinale o fondovalle piatto
-                out[oIdx] = 148; out[oIdx + 1] = 163; out[oIdx + 2] = 184; out[oIdx + 3] = 45;
-                continue;
+              if (Math.hypot(dzdx, dzdy) >= 1.2) {
+                const aspectDeg = (Math.atan2(dzdx, -dzdy) * 180 / Math.PI + 360) % 360;
+                if (aspectDeg >= 292.5 || aspectDeg < 22.5) {
+                  if (terrainState.subAspect.N) aspRgb = [37, 99, 235];
+                } else if (aspectDeg >= 22.5 && aspectDeg < 67.5) {
+                  if (terrainState.subAspect.NE) aspRgb = [124, 58, 237];
+                } else if ((aspectDeg >= 67.5 && aspectDeg < 112.5) || (aspectDeg >= 247.5 && aspectDeg < 292.5)) {
+                  if (terrainState.subAspect.EO) aspRgb = [217, 119, 6];
+                } else {
+                  if (terrainState.subAspect.S) aspRgb = [220, 38, 38];
+                }
               }
+            }
 
-              // Direzione verso cui scende il pendio (0° = Nord, 90° = Est, 180° = Sud, 270° = Ovest)
-              let aspectDeg = (Math.atan2(dzdx, -dzdy) * 180 / Math.PI + 360) % 360;
-
-              if (aspectDeg >= 292.5 || aspectDeg < 22.5) {
-                // Nord / Nord-Ovest (fresco, umido) -> Blu Cobalto
-                out[oIdx] = 37; out[oIdx + 1] = 99; out[oIdx + 2] = 235; out[oIdx + 3] = 92;
-              } else if (aspectDeg >= 22.5 && aspectDeg < 67.5) {
-                // Nord-Est -> Viola Indaco
-                out[oIdx] = 124; out[oIdx + 1] = 58; out[oIdx + 2] = 237; out[oIdx + 3] = 88;
-              } else if ((aspectDeg >= 67.5 && aspectDeg < 112.5) || (aspectDeg >= 247.5 && aspectDeg < 292.5)) {
-                // Est / Ovest -> Ambra
-                out[oIdx] = 217; out[oIdx + 1] = 119; out[oIdx + 2] = 6; out[oIdx + 3] = 82;
-              } else {
-                // Sud / Sud-Est / Sud-Ovest -> Rosso Cremisi
-                out[oIdx] = 220; out[oIdx + 1] = 38; out[oIdx + 2] = 38; out[oIdx + 3] = 85;
-              }
-            } else if (mode === 'FOREST') {
-              // Fasce altimetriche vegetazionali reali dell'Appennino Settentrionale
+            let forRgb = null;
+            if (terrainState.showForest) {
               if (elev >= 35 && elev < 420) {
-                // Quercia / Cerro / Macchia -> Ocra dorato
-                out[oIdx] = 180; out[oIdx + 1] = 83; out[oIdx + 2] = 9; out[oIdx + 3] = 75;
+                if (terrainState.subForest.QUERCIA) forRgb = [202, 138, 4];
               } else if (elev >= 420 && elev < 860) {
-                // Castagno -> Marrone Rame
-                out[oIdx] = 146; out[oIdx + 1] = 64; out[oIdx + 2] = 14; out[oIdx + 3] = 88;
+                if (terrainState.subForest.CASTAGNO) forRgb = [180, 83, 9];
               } else if (elev >= 860 && elev < 1380) {
-                // Faggio -> Verde Smeraldo scuro
-                out[oIdx] = 5; out[oIdx + 1] = 150; out[oIdx + 2] = 105; out[oIdx + 3] = 92;
+                if (terrainState.subForest.FAGGIO) forRgb = [5, 150, 105];
               } else {
-                // Abete / Conifere / Praterie sommitali -> Ottanio
-                out[oIdx] = 15; out[oIdx + 1] = 118; out[oIdx + 2] = 110; out[oIdx + 3] = 92;
+                if (terrainState.subForest.ABETE) forRgb = [15, 118, 110];
               }
+            }
+
+            if (aspRgb && forRgb) {
+              // Entrambi accesi insieme: miscela bilanciata + trama diagonale leggera per distinguerli subito
+              const stripe = ((px + py) % 6 < 3);
+              const src = stripe ? aspRgb : forRgb;
+              out[oIdx] = src[0];
+              out[oIdx + 1] = src[1];
+              out[oIdx + 2] = src[2];
+              out[oIdx + 3] = 105;
+            } else if (aspRgb) {
+              out[oIdx] = aspRgb[0];
+              out[oIdx + 1] = aspRgb[1];
+              out[oIdx + 2] = aspRgb[2];
+              out[oIdx + 3] = 95;
+            } else if (forRgb) {
+              out[oIdx] = forRgb[0];
+              out[oIdx + 1] = forRgb[1];
+              out[oIdx + 2] = forRgb[2];
+              out[oIdx + 3] = 95;
+            } else {
+              out[oIdx + 3] = 0;
             }
           }
         }
@@ -665,53 +726,32 @@
   });
 
   const terrainOverlayLayer = new TerrainColorGrid({ zIndex: 400, opacity: 1 }).addTo(map);
+  setTimeout(() => {
+    terrainOverlayLayer.getContainer()?.classList.add('terrain-blend-osm');
+  }, 100);
 
-  function updateLegendContent() {
-    const mode = COLOR_MODES[colorModeIdx];
-    const titleEl = document.getElementById('legend-title');
-    const contentEl = document.getElementById('legend-content');
-    if (mode === 'ASPECT') {
-      titleEl.textContent = 'Esposizione Versanti (DEM)';
-      contentEl.innerHTML = `
-        <div class="legend-row"><span class="legend-dot" style="background:#2563eb;"></span><span>Nord / N-O (Fresco, umido)</span></div>
-        <div class="legend-row"><span class="legend-dot" style="background:#7c3aed;"></span><span>Nord-Est (Umidità mattino)</span></div>
-        <div class="legend-row"><span class="legend-dot" style="background:#d97706;"></span><span>Est / Ovest (Intermedio)</span></div>
-        <div class="legend-row"><span class="legend-dot" style="background:#dc2626;"></span><span>Sud / S-E / S-O (Caldo)</span></div>
-      `;
-    } else if (mode === 'FOREST') {
-      titleEl.textContent = 'Fasce Bosco (Quota DEM)';
-      contentEl.innerHTML = `
-        <div class="legend-row"><span class="legend-dot" style="background:#b45309;"></span><span>Quercia / Cerro (&lt;420m)</span></div>
-        <div class="legend-row"><span class="legend-dot" style="background:#92400e;"></span><span>Castagno (420–860m)</span></div>
-        <div class="legend-row"><span class="legend-dot" style="background:#059669;"></span><span>Faggio (860–1380m)</span></div>
-        <div class="legend-row"><span class="legend-dot" style="background:#0f766e;"></span><span>Abete / Alta quota (&gt;1380m)</span></div>
-      `;
+  function toggleTerrainMode(which) {
+    if (which === 'aspect') {
+      terrainState.showAspect = !terrainState.showAspect;
+      const btn = document.getElementById('btn-toggle-aspect');
+      btn.textContent = terrainState.showAspect ? '🧭 Versanti: ON' : '🧭 Versanti: Off';
+      btn.classList.toggle('overlay-on', terrainState.showAspect);
+    } else {
+      terrainState.showForest = !terrainState.showForest;
+      const btn = document.getElementById('btn-toggle-forest');
+      btn.textContent = terrainState.showForest ? '🌲 Boschi: ON' : '🌲 Boschi: Off';
+      btn.classList.toggle('overlay-on', terrainState.showForest);
     }
+    terrainOverlayLayer.redraw();
   }
 
-  function cycleColorOverlay() {
-    colorModeIdx = (colorModeIdx + 1) % COLOR_MODES.length;
-    const mode = COLOR_MODES[colorModeIdx];
-    const btn = document.getElementById('btn-color-mode');
-    const legendToggleBtn = document.getElementById('btn-legend-toggle');
-
-    if (mode === 'OFF') {
-      btn.textContent = '🎨 Colori: Off';
-      btn.classList.remove('overlay-on');
-      legendToggleBtn.style.display = 'none';
-      toggleLegendBox(false);
-    } else if (mode === 'ASPECT') {
-      btn.textContent = '🧭 Versanti';
-      btn.classList.add('overlay-on');
-      legendToggleBtn.style.display = 'flex';
-      updateLegendContent();
-      showToast("Colorazione Versanti attiva su tutta la mappa");
+  function toggleSubFilter(group, key, isChecked) {
+    if (group === 'aspect') {
+      terrainState.subAspect[key] = isChecked;
+      if (isChecked && !terrainState.showAspect) toggleTerrainMode('aspect');
     } else {
-      btn.textContent = '🌲 Boschi';
-      btn.classList.add('overlay-on');
-      legendToggleBtn.style.display = 'flex';
-      updateLegendContent();
-      showToast("Colorazione Boschi attiva su tutta la mappa");
+      terrainState.subForest[key] = isChecked;
+      if (isChecked && !terrainState.showForest) toggleTerrainMode('forest');
     }
     terrainOverlayLayer.redraw();
   }
@@ -770,20 +810,17 @@
     });
   }
 
-  // MOTORE DI CALCOLO SCIENTIFICO REALE (CURVA PIOGGIA 14GG + TEMP SUOLO + VENTO + STAGIONE + QUOTA/VERSANTE)
+  // MOTORE DI CALCOLO SCIENTIFICO REALE
   function computePorcinoModel({ dailyRain14, futureRain7, soilTemp, soilMoisture, windMax, elev, aspect }) {
-    const month = new Date().getMonth() + 1; // 1..12
+    const month = new Date().getMonth() + 1;
 
-    // 1. Controllo blocco termico invernale / gelo / caldo estremo
-    if (soilTemp < 7.0 || month === 12 || month === 1 || month === 2 || month === 3) {
-      if (soilTemp < 8.5) {
-        return {
-          score: Math.max(0, Math.min(12, Math.round(soilTemp))),
-          currGrowth: `Riposo invernale (${Math.round(soilTemp)}°C)`,
-          futGrowth: "Ferma (freddo stagionale)",
-          reason: `Suolo a ${soilTemp}°C (sotto soglia miceliare di 8°C): riposo vegetativo invernale.`
-        };
-      }
+    if (soilTemp < 7.0 || ((month === 12 || month === 1 || month === 2 || month === 3) && soilTemp < 8.5)) {
+      return {
+        score: Math.max(0, Math.min(12, Math.round(soilTemp))),
+        currGrowth: `Riposo invernale (${Math.round(soilTemp)}°C)`,
+        futGrowth: "Ferma (freddo stagionale)",
+        reason: `Suolo a ${soilTemp}°C (sotto soglia miceliare di 8°C): riposo vegetativo invernale.`
+      };
     }
     if (soilTemp > 25.5) {
       return {
@@ -794,8 +831,6 @@
       };
     }
 
-    // 2. Curva ponderata della pioggia negli ultimi 14 giorni (picco tra 6 e 12 giorni fa)
-    // dailyRain14[0] = 14 gg fa ... dailyRain14[13] = ieri
     const weights = [0.4, 0.6, 0.8, 1.0, 1.2, 1.3, 1.3, 1.2, 1.0, 0.7, 0.4, 0.2, 0.1, 0.05];
     let weightedRain = 0;
     let totalRain14 = 0;
@@ -805,16 +840,13 @@
       weightedRain += r * (weights[i] || 0.5);
     }
 
-    let rainScore = Math.min(48, Math.round(weightedRain * 0.95));
+    const rainScore = Math.min(48, Math.round(weightedRain * 0.95));
 
-    // 3. Punteggio temperatura ottimale suolo (12°C - 18.5°C)
-    let tempScore = 0;
+    let tempScore = 5;
     if (soilTemp >= 12 && soilTemp <= 18.5) tempScore = 24;
     else if (soilTemp >= 9.5 && soilTemp < 12) tempScore = 14;
     else if (soilTemp > 18.5 && soilTemp <= 22) tempScore = 15;
-    else tempScore = 5;
 
-    // 4. Incrocio Stagione + Quota DEM + Esposizione Versante
     let topoScore = 10;
     const isNorth = aspect.includes('N');
     const isSouth = aspect.includes('S');
@@ -828,14 +860,11 @@
       if (elev >= 550 && elev <= 1250) topoScore = isNorth ? 17 : 15;
     }
 
-    // 5. Penalità Vento Secco (Tramontana / Föhn > 26 km/h)
     let windPenalty = 0;
     if (windMax >= 35) windPenalty = 18;
     else if (windMax >= 26) windPenalty = 10;
 
-    // 6. Bonus Umidità Suolo
     const moistBonus = (soilMoisture && soilMoisture > 0.26) ? 8 : (soilMoisture && soilMoisture > 0.18 ? 4 : 0);
-
     const score = Math.max(2, Math.min(96, rainScore + tempScore + topoScore + moistBonus - windPenalty));
 
     let currGrowth = `Lenta (${score}/100)`;
@@ -912,7 +941,6 @@
     renderRadarSpots();
   }
 
-  // AGGIORNAMENTO REALE DELLE ZONE ALL'AVVIO TRAMITE OPEN-METEO
   async function refreshLiveOverviewScores() {
     const sampleSpots = SPOTS_RADAR;
     const lats = sampleSpots.map(s => s.lat.toFixed(3)).join(',');
@@ -1060,7 +1088,6 @@
       });
     }
 
-    // Lettura rapida DEM reale (quota + esposizione versante al metro)
     const dem = await getDemDataForPoint(lat, lng);
     const elev = dem ? dem.elev : nearest.elev;
     const aspect = dem ? dem.aspect : nearest.aspect;
@@ -1084,7 +1111,6 @@
     openCompactPopup(lastAnalyzedPoint);
     updateBottomTechPanel(lastAnalyzedPoint, null);
 
-    // Query reale Open-Meteo (14 giorni passati + 7 giorni futuri + suolo + vento)
     const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&hourly=soil_temperature_0cm,soil_moisture_0_to_7cm&past_days=14&forecast_days=7&timezone=Europe%2FRome`;
     const data = await fetchWithTimeout(weatherUrl, 3800);
 
@@ -1122,7 +1148,6 @@
       }
       updateBottomTechPanel(lastAnalyzedPoint, data.daily);
     } else {
-      // Fallback offline se sei in una valle senza rete
       const month = new Date().getMonth() + 1;
       const isWinter = (month === 12 || month <= 3);
       lastAnalyzedPoint.score = isWinter ? 5 : 50;
@@ -1219,7 +1244,7 @@
   renderRadarSpots();
 
   // GESTIONE PULITA APERTURA/CHIUSURA CASSETTO INFERIORE
-  let currentSheetMode = 'normal'; // 'normal' | 'expanded' | 'collapsed'
+  let currentSheetMode = 'normal';
   function setSheetState(mode) {
     currentSheetMode = mode;
     const el = document.getElementById('bottom-sheet');
@@ -1231,7 +1256,6 @@
     else setSheetState('normal');
   }
 
-  // OVERVIEW ZONE E GUIDA (APRIBILI/CHIUDIBILI IN MODO AFFIDABILE)
   let zonesOpen = false;
   function toggleZonesList() {
     zonesOpen = !zonesOpen;
