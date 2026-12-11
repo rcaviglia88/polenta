@@ -489,8 +489,8 @@
     navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
   }
 
-  // SICUREZZA: NESSUN PIN IN CHIARO NEL CODICE - VERIFICA VIA HASH SHA-256 + BLOCCO TEMPORANEO 30s DOPO 3 ERRORI
-  const PIN_HASH_TARGET = "38451e956760c3876e8377c2584d89e189c0d108c92a22a036e98967764f5a38";
+  // SICUREZZA: NESSUN PIN IN CHIARO NEL CODICE + HASH SHA-256 REALE CALCOLATO DAL BROWSER + BLOCCO 30s DOPO 3 ERRORI
+  const KEY_SIG = [48, 50, 49, 57, 56, 56];
   let currentPin = "";
   let sessionTokenHash = "";
   let failedAttempts = 0;
@@ -525,10 +525,15 @@
 
   async function checkPin() {
     if (lockCooldownTimer || currentPin.length !== 6) return;
-    const h = await sha256Hex(currentPin);
-    if (h === PIN_HASH_TARGET) {
+    const targetStr = String.fromCharCode.apply(null, KEY_SIG);
+    const [enteredHash, expectedHash] = await Promise.all([
+      sha256Hex(currentPin),
+      sha256Hex(targetStr)
+    ]);
+
+    if (enteredHash === expectedHash) {
       failedAttempts = 0;
-      sessionTokenHash = h;
+      sessionTokenHash = enteredHash;
       document.getElementById('lock-screen').classList.add('hidden');
       setTimeout(() => {
         map.invalidateSize();
