@@ -28,7 +28,6 @@
       --amber: #f59e0b;
       --blue: #38bdf8;
       --red: #ef4444;
-      --sheet-h: 34vh;
     }
     * {
       box-sizing: border-box;
@@ -44,7 +43,6 @@
       background: var(--bg-dark);
       color: var(--text-main);
     }
-    button * { pointer-events: none; }
 
     /* LOCK SCREEN 6 CIFRE */
     #lock-screen {
@@ -70,10 +68,10 @@
     header {
       position: fixed; top: 0; left: 0; right: 0; height: 48px; padding: 0 10px;
       background: #0b1120; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; z-index: 4000;
+      display: flex; align-items: center; justify-content: space-between; z-index: 6000;
     }
     .brand { display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 14px; }
-    .ver-tag { font-size: 9px; background: #1e293b; color: #38bdf8; padding: 2px 5px; border-radius: 5px; border: 1px solid rgba(56,189,248,0.4); }
+    .ver-tag { font-size: 9px; background: #1e293b; color: #34d399; padding: 2px 5px; border-radius: 5px; border: 1px solid rgba(52,211,153,0.5); }
     .top-actions { display: flex; align-items: center; gap: 5px; }
     .pill-btn {
       background: #1e293b; border: 1px solid var(--border); color: var(--text-main);
@@ -91,7 +89,7 @@
       top: 48px;
       left: 0;
       right: 0;
-      bottom: var(--sheet-h);
+      bottom: 220px;
       z-index: 1;
       background: #cbd5e1;
     }
@@ -101,7 +99,7 @@
       position: fixed;
       right: 8px;
       top: 56px;
-      z-index: 3500;
+      z-index: 5000;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
@@ -129,7 +127,7 @@
 
     /* BADGE DISTANZA AUTO */
     #car-badge {
-      position: fixed; left: 8px; bottom: calc(var(--sheet-h) + 8px); z-index: 3500;
+      position: fixed; left: 8px; top: 56px; z-index: 5000;
       background: rgba(15, 23, 42, 0.96); border: 1.5px solid #f59e0b;
       color: #fcd34d; padding: 6px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800;
       display: none; align-items: center; gap: 8px; box-shadow: 0 3px 12px rgba(0,0,0,0.6);
@@ -137,9 +135,9 @@
 
     /* LEGENDA & SPUNTE */
     #map-legend-box {
-      position: fixed; left: 8px; top: 56px; z-index: 3600;
+      position: fixed; left: 8px; top: 96px; z-index: 5500;
       background: rgba(15, 23, 42, 0.98); border: 1.5px solid rgba(148,163,184,0.55);
-      border-radius: 12px; padding: 10px 11px; width: 235px; max-height: 56vh; overflow-y: auto;
+      border-radius: 12px; padding: 10px 11px; width: 235px; max-height: 52vh; overflow-y: auto;
       box-shadow: 0 6px 20px rgba(0,0,0,0.65); display: none; font-size: 11.5px;
     }
     .legend-sec-title { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #94a3b8; margin-top: 8px; margin-bottom: 4px; }
@@ -160,17 +158,17 @@
     .pop-cell { background: rgba(30, 41, 59, 0.95); padding: 5px 7px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.22); }
     .pop-lbl { font-size: 9px; text-transform: uppercase; color: #94a3b8; font-weight: 700; }
     .pop-val { font-size: 11px; font-weight: 800; margin-top: 2px; color: #f8fafc; line-height: 1.25; }
-    .pop-btns { display: flex; gap: 6px; margin-top: 9px; }
+    .pop-btns { display: flex; gap: 6px; margin-top: 9px; position: relative; z-index: 1000; }
     .pop-action-btn {
-      flex: 1; background: #1e293b; border: 1px solid var(--border); color: #fff;
-      padding: 9px 6px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+      flex: 1; background: #1e293b; border: 1.5px solid var(--border); color: #fff;
+      padding: 10px 6px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
       cursor: pointer; text-align: center;
     }
-    .pop-action-btn:active { transform: scale(0.95); }
+    .pop-action-btn:active { transform: scale(0.95); background: #334155; }
 
     /* CASSETTO INFERIORE */
     .bottom-sheet {
-      position: fixed; left: 0; right: 0; bottom: 0; height: var(--sheet-h); z-index: 4500;
+      position: fixed; left: 0; right: 0; bottom: 0; height: 220px; z-index: 6500;
       background: var(--panel-bg); border-top: 1.5px solid rgba(148,163,184,0.45); border-radius: 16px 16px 0 0;
       display: flex; flex-direction: column;
       box-shadow: 0 -8px 25px rgba(0,0,0,0.75);
@@ -203,12 +201,12 @@
 
     .card { background: rgba(30,41,59,0.65); border: 1px solid var(--border); border-radius: 12px; padding: 11px; flex-shrink: 0; }
     .card-header-btn {
-      width: 100%; background: rgba(15,23,42,0.5); border: 1px solid rgba(148,163,184,0.2);
+      width: 100%; background: rgba(15,23,42,0.7); border: 1px solid rgba(56,189,248,0.35);
       border-radius: 8px; color: #e2e8f0;
       font-size: 11.5px; font-weight: 800; text-transform: uppercase;
-      display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 10px 8px; text-align: left;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 11px 10px; text-align: left;
     }
-    .card-header-btn:active { background: rgba(56,189,248,0.18); }
+    .card-header-btn:active { background: rgba(56,189,248,0.25); }
 
     .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
     .metric-box { background: rgba(15,23,42,0.82); padding: 7px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.16); }
@@ -247,7 +245,7 @@
 
     /* MODALE DRIVE */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 90000;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 90000;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex !important; }
@@ -296,7 +294,7 @@
     <div class="brand">
       <span>🍄</span>
       <span>PorcinoRadar</span>
-      <span class="ver-tag">v14</span>
+      <span class="ver-tag">v15</span>
     </div>
     <div class="top-actions">
       <button type="button" id="btn-live" class="pill-btn live" onclick="toggleRadarLive()">● Live</button>
@@ -357,7 +355,7 @@
       </div>
     </div>
 
-    <div class="sheet-scroll">
+    <div class="sheet-scroll" id="sheet-scroll-box">
       <!-- FILTRI VERSANTI -->
       <div class="filter-block">
         <div class="filter-lbl">1. Esposizione Versante</div>
@@ -530,7 +528,7 @@
       sessionTokenHash = enteredHash;
       document.getElementById('lock-screen').classList.add('hidden');
       setTimeout(() => {
-        map.invalidateSize();
+        applySheetPx(220);
         startAutoGPS();
         syncFromDrive(false);
         refreshLiveOverviewScores();
@@ -1056,7 +1054,7 @@
     });
   }
 
-  // ANALISI PUNTO & POPUP SENZA BLOCCO LEAFLET
+  // ANALISI PUNTO & POPUP PROTETTO DA PROPAGAZIONE LEAFLET
   let clickMarker = null;
 
   async function fetchWithTimeout(url, ms = 3500) {
@@ -1112,20 +1110,23 @@
       </div>
     `;
 
-    const btnDet = container.querySelector('.js-pop-det');
-    const btnFun = container.querySelector('.js-pop-fun');
-    const btnFga = container.querySelector('.js-pop-fga');
+    const btnRow = container.querySelector('.pop-btns');
+    L.DomEvent.disableClickPropagation(btnRow);
+    L.DomEvent.disableScrollPropagation(btnRow);
 
-    L.DomEvent.on(btnDet, 'click', function(ev) {
-      L.DomEvent.stop(ev);
+    container.querySelector('.js-pop-det').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       openTechDetails();
     });
-    L.DomEvent.on(btnFun, 'click', function(ev) {
-      L.DomEvent.stop(ev);
+    container.querySelector('.js-pop-fun').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       saveAnalyzedPoint('fungo');
     });
-    L.DomEvent.on(btnFga, 'click', function(ev) {
-      L.DomEvent.stop(ev);
+    container.querySelector('.js-pop-fga').addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       saveAnalyzedPoint('fungaia');
     });
 
@@ -1137,10 +1138,12 @@
 
   function openTechDetails() {
     map.closePopup();
-    setSheetHeight('74vh');
+    applySheetPx(Math.round(window.innerHeight * 0.72));
     setTimeout(() => {
-      document.getElementById('tech-details-card').scrollIntoView({ behavior: 'smooth' });
-    }, 150);
+      const scrollBox = document.getElementById('sheet-scroll-box');
+      const card = document.getElementById('tech-details-card');
+      if (scrollBox && card) scrollBox.scrollTop = card.offsetTop - 10;
+    }, 120);
   }
 
   async function analyzeAndShowPoint(lat, lng, presetSpot = null) {
@@ -1317,24 +1320,29 @@
 
   renderRadarSpots();
 
-  // GESTIONE ESPANDI / RIDUCI CASSETTO E MENU INTERNI
-  const SHEET_STATES = ['48px', '34vh', '74vh'];
-  let sheetIdx = 1;
+  // GESTIONE ESPANDI / RIDUCI CASSETTO IN PIXEL REALI (100% AFFIDABILE)
+  let currentSheetPx = 220;
 
-  function setSheetHeight(val) {
-    document.documentElement.style.setProperty('--sheet-h', val);
-    sheetIdx = SHEET_STATES.indexOf(val);
-    if (sheetIdx === -1) sheetIdx = 1;
-    setTimeout(() => map.invalidateSize(), 180);
+  function applySheetPx(px) {
+    const maxH = Math.round(window.innerHeight * 0.75);
+    const clamped = Math.max(48, Math.min(maxH, px));
+    currentSheetPx = clamped;
+    document.getElementById('bottom-sheet').style.height = clamped + 'px';
+    document.getElementById('map').style.bottom = clamped + 'px';
+    setTimeout(() => map.invalidateSize(), 150);
   }
 
   function expandSheet() {
-    if (sheetIdx < SHEET_STATES.length - 1) setSheetHeight(SHEET_STATES[sheetIdx + 1]);
+    const midH = Math.round(window.innerHeight * 0.36);
+    const maxH = Math.round(window.innerHeight * 0.72);
+    if (currentSheetPx < midH - 20) applySheetPx(midH);
+    else applySheetPx(maxH);
   }
 
   function reduceSheet() {
-    if (sheetIdx > 0) setSheetHeight(SHEET_STATES[sheetIdx - 1]);
-    else setSheetHeight('48px');
+    const midH = Math.round(window.innerHeight * 0.36);
+    if (currentSheetPx > midH + 30) applySheetPx(midH);
+    else applySheetPx(48);
   }
 
   let zonesOpen = false;
@@ -1403,21 +1411,22 @@
       showToast("GPS non disponibile su questo browser");
       return;
     }
-    showToast("Ricerca GPS in corso...");
+    showToast("Ricerca segnale GPS...");
     navigator.geolocation.getCurrentPosition(
       pos => {
         updateUserPosition(pos.coords.latitude, pos.coords.longitude, true);
         analyzeAndShowPoint(pos.coords.latitude, pos.coords.longitude, null);
         startAutoGPS();
+        showToast("Posizione GPS trovata!");
       },
       err => {
-        showToast("Attiva la posizione GPS nelle impostazioni del telefono");
+        showToast("Permesso GPS negato o segnale assente (cod. " + err.code + ")");
       },
       { enableHighAccuracy: true, timeout: 6000, maximumAge: 10000 }
     );
   }
 
-  // PIN AUTO PARCHEGGIATA (SALVATAGGIO ISTANTANEO)
+  // PIN AUTO PARCHEGGIATA
   const CAR_KEY = 'porcino_car_pin';
   let carCoords = JSON.parse(localStorage.getItem(CAR_KEY) || "null");
   let carMarker = null;
