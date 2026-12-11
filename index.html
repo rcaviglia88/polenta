@@ -44,11 +44,6 @@
       background: var(--bg-dark);
       color: var(--text-main);
     }
-    button {
-      touch-action: manipulation;
-      user-select: none;
-      -webkit-user-select: none;
-    }
 
     /* LOCK SCREEN 6 CIFRE */
     #lock-screen {
@@ -76,7 +71,8 @@
       background: #0b1120; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; z-index: 4000;
     }
-    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; }
+    .brand { display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 14px; }
+    .ver-tag { font-size: 9px; background: #1e293b; color: #38bdf8; padding: 2px 5px; border-radius: 5px; border: 1px solid rgba(56,189,248,0.4); }
     .top-actions { display: flex; align-items: center; gap: 6px; }
     .pill-btn {
       background: #1e293b; border: 1px solid var(--border); color: var(--text-main);
@@ -98,7 +94,6 @@
       z-index: 1;
       background: #cbd5e1;
     }
-    .leaflet-tile-pane canvas { pointer-events: none !important; }
 
     /* CONTROLLI MAPPA */
     .map-fab-group {
@@ -242,7 +237,7 @@
     .guide-list { display: flex; flex-direction: column; gap: 7px; font-size: 11px; line-height: 1.45; color: #cbd5e1; margin-top: 8px; }
     .guide-item { background: rgba(15,23,42,0.75); padding: 8px; border-radius: 8px; border-left: 3px solid var(--amber); }
 
-    /* MODALE DRIVE CON Z-INDEX MASSIMO */
+    /* MODALE DRIVE */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.84); z-index: 90000;
       display: none; align-items: center; justify-content: center; padding: 16px;
@@ -274,18 +269,18 @@
       <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
     </div>
     <div class="numpad" id="numpad">
-      <button type="button" class="num-btn" data-pin="1">1</button>
-      <button type="button" class="num-btn" data-pin="2">2</button>
-      <button type="button" class="num-btn" data-pin="3">3</button>
-      <button type="button" class="num-btn" data-pin="4">4</button>
-      <button type="button" class="num-btn" data-pin="5">5</button>
-      <button type="button" class="num-btn" data-pin="6">6</button>
-      <button type="button" class="num-btn" data-pin="7">7</button>
-      <button type="button" class="num-btn" data-pin="8">8</button>
-      <button type="button" class="num-btn" data-pin="9">9</button>
-      <button type="button" class="num-btn" id="btn-pin-clear" style="font-size:14px;color:#94a3b8;">CANC</button>
-      <button type="button" class="num-btn" data-pin="0">0</button>
-      <button type="button" class="num-btn" id="btn-pin-ok" style="font-size:14px;color:#10b981;">OK</button>
+      <button type="button" class="num-btn" onclick="pressPin('1')">1</button>
+      <button type="button" class="num-btn" onclick="pressPin('2')">2</button>
+      <button type="button" class="num-btn" onclick="pressPin('3')">3</button>
+      <button type="button" class="num-btn" onclick="pressPin('4')">4</button>
+      <button type="button" class="num-btn" onclick="pressPin('5')">5</button>
+      <button type="button" class="num-btn" onclick="pressPin('6')">6</button>
+      <button type="button" class="num-btn" onclick="pressPin('7')">7</button>
+      <button type="button" class="num-btn" onclick="pressPin('8')">8</button>
+      <button type="button" class="num-btn" onclick="pressPin('9')">9</button>
+      <button type="button" class="num-btn" onclick="clearPin()" style="font-size:14px;color:#94a3b8;">CANC</button>
+      <button type="button" class="num-btn" onclick="pressPin('0')">0</button>
+      <button type="button" class="num-btn" onclick="checkPin()" style="font-size:14px;color:#10b981;">OK</button>
     </div>
   </div>
 
@@ -293,12 +288,13 @@
     <div class="brand">
       <span>🍄</span>
       <span>PorcinoRadar</span>
+      <span class="ver-tag">v13</span>
     </div>
     <div class="top-actions">
-      <button type="button" id="btn-live" class="pill-btn live">● Live</button>
-      <button type="button" id="btn-sync" class="pill-btn sync">↻ Sync</button>
-      <button type="button" id="btn-drive-top" class="pill-btn drive-warn">☁️ Drive</button>
-      <button type="button" id="btn-lock" class="pill-btn">🔒</button>
+      <button type="button" id="btn-live" class="pill-btn live" onclick="toggleRadarLive()">● Live</button>
+      <button type="button" id="btn-sync" class="pill-btn sync" onclick="syncFromDrive(true)">↻ Sync</button>
+      <button type="button" id="btn-drive-top" class="pill-btn drive-warn" onclick="openDriveModal()">☁️ Drive</button>
+      <button type="button" class="pill-btn" onclick="lockApp()">🔒</button>
     </div>
   </header>
 
@@ -306,41 +302,41 @@
 
   <!-- BADGE DISTANZA AUTO -->
   <div id="car-badge">
-    <span id="car-center-btn" style="cursor:pointer;">🚗 Auto: <b id="car-dist-lbl">Salvata</b></span>
-    <button type="button" id="car-del-btn" style="background:none;border:none;color:#ef4444;font-weight:900;font-size:15px;cursor:pointer;padding:0 4px;">✕</button>
+    <span onclick="centerOnCar()" style="cursor:pointer;">🚗 Auto: <b id="car-dist-lbl">Salvata</b></span>
+    <button type="button" onclick="clearCarPin()" style="background:none;border:none;color:#ef4444;font-weight:900;font-size:15px;cursor:pointer;padding:0 4px;">✕</button>
   </div>
 
   <!-- LEGENDA & SPUNTE -->
   <div id="map-legend-box">
     <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#fff;border-bottom:1px solid rgba(148,163,184,0.25);padding-bottom:6px;">
       <span>Legenda & Filtri</span>
-      <button type="button" id="btn-legend-close" style="background:none;border:none;color:#94a3b8;font-weight:800;font-size:15px;cursor:pointer;">✕</button>
+      <button type="button" onclick="toggleLegendBox(false)" style="background:none;border:none;color:#94a3b8;font-weight:800;font-size:15px;cursor:pointer;">✕</button>
     </div>
 
     <div class="legend-sec-title">Boschi (Colori ad Alto Contrasto)</div>
-    <label class="legend-check-row"><input type="checkbox" checked data-sub-group="forest" data-sub-key="QUERCIA"><span class="legend-dot" style="background:#facc15;"></span><span>Quercia / Cerro (Giallo)</span></label>
-    <label class="legend-check-row"><input type="checkbox" checked data-sub-group="forest" data-sub-key="CASTAGNO"><span class="legend-dot" style="background:#f97316;"></span><span>Castagno (Arancio)</span></label>
-    <label class="legend-check-row"><input type="checkbox" checked data-sub-group="forest" data-sub-key="FAGGIO"><span class="legend-dot" style="background:#10b981;"></span><span>Faggio (Verde Smeraldo)</span></label>
-    <label class="legend-check-row"><input type="checkbox" checked data-sub-group="forest" data-sub-key="ABETE"><span class="legend-dot" style="background:#06b6d4;"></span><span>Abete / Conifere (Ciano)</span></label>
+    <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','QUERCIA',this.checked)"><span class="legend-dot" style="background:#facc15;"></span><span>Quercia / Cerro (Giallo)</span></label>
+    <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','CASTAGNO',this.checked)"><span class="legend-dot" style="background:#f97316;"></span><span>Castagno (Arancio)</span></label>
+    <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','FAGGIO',this.checked)"><span class="legend-dot" style="background:#10b981;"></span><span>Faggio (Verde Smeraldo)</span></label>
+    <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','ABETE',this.checked)"><span class="legend-dot" style="background:#06b6d4;"></span><span>Abete / Conifere (Ciano)</span></label>
 
     <div class="legend-sec-title">Versanti (Esposizione)</div>
-    <label class="legend-check-row"><input type="checkbox" checked data-sub-group="aspect" data-sub-key="N"><span class="legend-dot" style="background:#2563eb;"></span><span>Nord / N-O (Blu Intenso)</span></label>
-    <label class="legend-check-row"><input type="checkbox" checked data-sub-group="aspect" data-sub-key="NE"><span class="legend-dot" style="background:#9333ea;"></span><span>Nord-Est (Viola)</span></label>
-    <label class="legend-check-row"><input type="checkbox" checked data-sub-group="aspect" data-sub-key="EO"><span class="legend-dot" style="background:#334155;"></span><span>Est / Ovest (Grigio Scuro)</span></label>
-    <label class="legend-check-row"><input type="checkbox" checked data-sub-group="aspect" data-sub-key="S"><span class="legend-dot" style="background:#ef4444;"></span><span>Sud / Caldi (Rosso)</span></label>
+    <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','N',this.checked)"><span class="legend-dot" style="background:#2563eb;"></span><span>Nord / N-O (Blu Intenso)</span></label>
+    <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','NE',this.checked)"><span class="legend-dot" style="background:#9333ea;"></span><span>Nord-Est (Viola)</span></label>
+    <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','EO',this.checked)"><span class="legend-dot" style="background:#334155;"></span><span>Est / Ovest (Grigio Scuro)</span></label>
+    <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','S',this.checked)"><span class="legend-dot" style="background:#ef4444;"></span><span>Sud / Caldi (Rosso)</span></label>
   </div>
 
   <!-- TASTI MAPPA -->
   <div class="map-fab-group">
     <div class="mini-icon-row">
-      <button type="button" id="btn-center-gps" class="mini-icon-btn gps-on" title="Centra sulla mia posizione">🎯</button>
-      <button type="button" id="btn-car" class="mini-icon-btn" title="Salva posizione Auto">🚗</button>
+      <button type="button" id="btn-center-gps" class="mini-icon-btn gps-on" onclick="centerOnUser()" title="Centra sulla mia posizione">🎯</button>
+      <button type="button" id="btn-car" class="mini-icon-btn" onclick="saveCarPin()" title="Salva posizione Auto">🚗</button>
     </div>
-    <button type="button" id="btn-layer" class="fab-btn">🗺️ OSM</button>
-    <button type="button" id="btn-cai" class="fab-btn">🥾 CAI: Off</button>
-    <button type="button" id="btn-toggle-aspect" class="fab-btn">🧭 Versanti</button>
-    <button type="button" id="btn-toggle-forest" class="fab-btn">🌲 Boschi</button>
-    <button type="button" id="btn-legend-toggle" class="fab-btn">ℹ️ Legenda</button>
+    <button type="button" id="btn-layer" class="fab-btn" onclick="toggleBaseMap()">🗺️ OSM</button>
+    <button type="button" id="btn-cai" class="fab-btn" onclick="toggleCaiTrails()">🥾 CAI: Off</button>
+    <button type="button" id="btn-toggle-aspect" class="fab-btn" onclick="toggleTerrainMode('aspect')">🧭 Versanti</button>
+    <button type="button" id="btn-toggle-forest" class="fab-btn" onclick="toggleTerrainMode('forest')">🌲 Boschi</button>
+    <button type="button" class="fab-btn" onclick="toggleLegendBox()">ℹ️ Legenda</button>
   </div>
 
   <!-- CASSETTO INFERIORE -->
@@ -348,8 +344,8 @@
     <div class="sheet-header">
       <span style="font-size:12px;font-weight:800;color:#fff;">📊 Specifiche & Zone</span>
       <div class="sheet-controls">
-        <button type="button" id="btn-sheet-expand" class="sheet-ctrl-btn">▲ Espandi</button>
-        <button type="button" id="btn-sheet-reduce" class="sheet-ctrl-btn">▼ Riduci</button>
+        <button type="button" class="sheet-ctrl-btn" onclick="expandSheet()">▲ Espandi</button>
+        <button type="button" class="sheet-ctrl-btn" onclick="reduceSheet()">▼ Riduci</button>
       </div>
     </div>
 
@@ -358,11 +354,11 @@
       <div class="filter-block">
         <div class="filter-lbl">1. Esposizione Versante</div>
         <div class="filter-row" id="filter-aspect-row">
-          <button type="button" class="chip active-blue" data-ftype="aspect" data-fval="ALL">Tutti i Versanti</button>
-          <button type="button" class="chip" data-ftype="aspect" data-fval="N">Nord (N)</button>
-          <button type="button" class="chip" data-ftype="aspect" data-fval="NO">Nord-Ovest (NO)</button>
-          <button type="button" class="chip" data-ftype="aspect" data-fval="NE">Nord-Est (NE)</button>
-          <button type="button" class="chip" data-ftype="aspect" data-fval="S">Sud / Caldi</button>
+          <button type="button" class="chip active-blue" onclick="setFilter('aspect','ALL',this)">Tutti i Versanti</button>
+          <button type="button" class="chip" onclick="setFilter('aspect','N',this)">Nord (N)</button>
+          <button type="button" class="chip" onclick="setFilter('aspect','NO',this)">Nord-Ovest (NO)</button>
+          <button type="button" class="chip" onclick="setFilter('aspect','NE',this)">Nord-Est (NE)</button>
+          <button type="button" class="chip" onclick="setFilter('aspect','S',this)">Sud / Caldi</button>
         </div>
       </div>
 
@@ -370,11 +366,11 @@
       <div class="filter-block">
         <div class="filter-lbl">2. Tipologia di Bosco</div>
         <div class="filter-row" id="filter-forest-row">
-          <button type="button" class="chip active-green" data-ftype="forest" data-fval="ALL">Tutti i Boschi</button>
-          <button type="button" class="chip" data-ftype="forest" data-fval="Faggio">🍂 Faggio</button>
-          <button type="button" class="chip" data-ftype="forest" data-fval="Castagno">🌰 Castagno</button>
-          <button type="button" class="chip" data-ftype="forest" data-fval="Abete">🌲 Abete / Conifere</button>
-          <button type="button" class="chip" data-ftype="forest" data-fval="Quercia">🌳 Quercia / Cerro</button>
+          <button type="button" class="chip active-green" onclick="setFilter('forest','ALL',this)">Tutti i Boschi</button>
+          <button type="button" class="chip" onclick="setFilter('forest','Faggio',this)">🍂 Faggio</button>
+          <button type="button" class="chip" onclick="setFilter('forest','Castagno',this)">🌰 Castagno</button>
+          <button type="button" class="chip" onclick="setFilter('forest','Abete',this)">🌲 Abete / Conifere</button>
+          <button type="button" class="chip" onclick="setFilter('forest','Quercia',this)">🌳 Quercia / Cerro</button>
         </div>
       </div>
 
@@ -413,7 +409,7 @@
 
       <!-- OVERVIEW DELLE ZONE -->
       <div class="card">
-        <button type="button" id="btn-zones-toggle" class="card-header-btn">
+        <button type="button" class="card-header-btn" onclick="toggleZonesMenu()">
           <span>🗺️ Overview Zone & Caratteristiche Suolo (<span id="zones-count">22</span>)</span>
           <span id="zones-arrow" style="color:#38bdf8;">▶ Mostra</span>
         </button>
@@ -424,14 +420,14 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:#94a3b8;">★ Fungaie & Funghi Salvati (<span id="spots-count">0</span>)</span>
-          <button type="button" id="btn-export-gpx" class="pill-btn">⬇ .GPX</button>
+          <button type="button" class="pill-btn" onclick="exportGPX()">⬇ .GPX</button>
         </div>
         <div id="spots-list" style="font-size:12px;color:#94a3b8;">Nessun punto salvato. Tocca un punto sulla mappa per salvarlo.</div>
       </div>
 
       <!-- GUIDA -->
       <div class="card">
-        <button type="button" id="btn-guide-toggle" class="card-header-btn">
+        <button type="button" class="card-header-btn" onclick="toggleGuideMenu()">
           <span>📖 Significato Parametri & Guida Lettura</span>
           <span id="guide-arrow" style="color:#38bdf8;">▶ Mostra</span>
         </button>
@@ -454,7 +450,7 @@
           <div style="font-size:11px;font-weight:700;">Sincronizzazione Google Drive (Protetta SHA-256)</div>
           <div id="drive-status-sub" style="font-size:10px;color:#94a3b8;">Non collegato</div>
         </div>
-        <button type="button" id="btn-drive-bottom" class="pill-btn">⚙️ Configura URL</button>
+        <button type="button" class="pill-btn" onclick="openDriveModal()">⚙️ Configura URL</button>
       </div>
     </div>
   </div>
@@ -466,8 +462,8 @@
       <p style="font-size:12px;color:#94a3b8;margin-top:6px;">Incolla l'URL <b>/exec</b> della Web App Google Apps Script.</p>
       <input id="drive-url-input" class="input-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
       <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button type="button" id="btn-drive-close" class="pill-btn">Chiudi</button>
-        <button type="button" id="btn-drive-save" class="pill-btn live">Salva & Sincronizza</button>
+        <button type="button" class="pill-btn" onclick="closeDriveModal()">Chiudi</button>
+        <button type="button" class="pill-btn live" onclick="saveDriveUrl()">Salva & Sincronizza</button>
       </div>
     </div>
   </div>
@@ -477,24 +473,6 @@
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
-  }
-
-  // HELPER TAP MOBILE AFFIDABILE (EVITA BLOCCHI TOUCH SU CHROME/SAFARI/LEAFLET)
-  function bindTap(el, handler) {
-    if (!el) return;
-    let lastTap = 0;
-    const run = (e) => {
-      const now = Date.now();
-      if (now - lastTap < 280) return;
-      lastTap = now;
-      if (e) e.stopPropagation();
-      handler(e);
-    };
-    el.addEventListener('click', run);
-    el.addEventListener('touchend', (e) => {
-      if (e.cancelable) e.preventDefault();
-      run(e);
-    }, { passive: false });
   }
 
   // SICUREZZA: NESSUN PIN IN CHIARO + HASH SHA-256 REALE + BLOCCO 30s DOPO 3 ERRORI
@@ -585,12 +563,6 @@
     updatePinDots();
     document.getElementById('lock-screen').classList.remove('hidden');
   }
-
-  document.querySelectorAll('#numpad .num-btn[data-pin]').forEach(btn => {
-    bindTap(btn, () => pressPin(btn.dataset.pin));
-  });
-  bindTap(document.getElementById('btn-pin-clear'), clearPin);
-  bindTap(document.getElementById('btn-pin-ok'), checkPin);
 
   // DATABASE 22 ZONE
   const SPOTS_RADAR = [
@@ -834,12 +806,6 @@
     box.style.display = show ? 'block' : 'none';
   }
 
-  document.querySelectorAll('#map-legend-box input[type="checkbox"]').forEach(cb => {
-    cb.addEventListener('change', () => {
-      toggleSubFilter(cb.dataset.subGroup, cb.dataset.subKey, cb.checked);
-    });
-  });
-
   // LETTURA DEM REALE AL PUNTO
   function latLngToTilePixel(lat, lng, z) {
     const n = Math.pow(2, z);
@@ -1018,10 +984,6 @@
     renderRadarSpots();
   }
 
-  document.querySelectorAll('.chip[data-ftype]').forEach(chip => {
-    bindTap(chip, () => setFilter(chip.dataset.ftype, chip.dataset.fval, chip));
-  });
-
   async function refreshLiveOverviewScores() {
     const sampleSpots = SPOTS_RADAR;
     const lats = sampleSpots.map(s => s.lat.toFixed(3)).join(',');
@@ -1078,10 +1040,10 @@
           <div style="font-size:10px;color:#94a3b8;margin-top:2px;">Suolo: ${s.soil}</div>
         </div>
       `;
-      item.addEventListener('click', () => {
+      item.onclick = () => {
         map.setView([s.lat, s.lng], 13);
         analyzeAndShowPoint(s.lat, s.lng, s);
-      });
+      };
       listEl.appendChild(item);
     });
   }
@@ -1136,30 +1098,27 @@
         </div>
       </div>
       <div class="pop-btns">
-        <button type="button" class="pill-btn js-pop-det" style="border-color:#38bdf8;color:#38bdf8;">📊 Dettagli</button>
-        <button type="button" class="pill-btn js-pop-fun" style="border-color:#f59e0b;color:#fcd34d;">🍄 +Fungo</button>
-        <button type="button" class="pill-btn live js-pop-fga">★ Fungaia</button>
+        <button type="button" class="pill-btn" style="border-color:#38bdf8;color:#38bdf8;" onclick="openTechDetails()">📊 Dettagli</button>
+        <button type="button" class="pill-btn" style="border-color:#f59e0b;color:#fcd34d;" onclick="saveAnalyzedPoint('fungo')">🍄 +Fungo</button>
+        <button type="button" class="pill-btn live" onclick="saveAnalyzedPoint('fungaia')">★ Fungaia</button>
       </div>
     `;
 
     L.DomEvent.disableClickPropagation(container);
     L.DomEvent.disableScrollPropagation(container);
 
-    bindTap(container.querySelector('.js-pop-det'), () => {
-      map.closePopup();
-      setSheetHeight('78vh');
-      setTimeout(() => {
-        document.getElementById('tech-details-card').scrollIntoView({ behavior: 'smooth' });
-      }, 150);
-    });
-
-    bindTap(container.querySelector('.js-pop-fun'), () => saveAnalyzedPoint('fungo'));
-    bindTap(container.querySelector('.js-pop-fga'), () => saveAnalyzedPoint('fungaia'));
-
     L.popup({ closeButton: true, offset: [0, -4] })
       .setLatLng([pt.lat, pt.lng])
       .setContent(container)
       .openOn(map);
+  }
+
+  function openTechDetails() {
+    map.closePopup();
+    setSheetHeight('78vh');
+    setTimeout(() => {
+      document.getElementById('tech-details-card').scrollIntoView({ behavior: 'smooth' });
+    }, 150);
   }
 
   async function analyzeAndShowPoint(lat, lng, presetSpot = null) {
@@ -1347,43 +1306,27 @@
     setTimeout(() => map.invalidateSize(), 180);
   }
 
-  bindTap(document.getElementById('btn-sheet-expand'), () => {
+  function expandSheet() {
     if (sheetIdx < SHEET_STATES.length - 1) setSheetHeight(SHEET_STATES[sheetIdx + 1]);
-  });
+  }
 
-  bindTap(document.getElementById('btn-sheet-reduce'), () => {
+  function reduceSheet() {
     if (sheetIdx > 0) setSheetHeight(SHEET_STATES[sheetIdx - 1]);
-  });
+  }
 
   let zonesOpen = false;
-  bindTap(document.getElementById('btn-zones-toggle'), () => {
+  function toggleZonesMenu() {
     zonesOpen = !zonesOpen;
     document.getElementById('zones-overview-list').style.display = zonesOpen ? 'flex' : 'none';
     document.getElementById('zones-arrow').textContent = zonesOpen ? '▼ Nascondi' : '▶ Mostra';
-  });
+  }
 
   let guideOpen = false;
-  bindTap(document.getElementById('btn-guide-toggle'), () => {
+  function toggleGuideMenu() {
     guideOpen = !guideOpen;
     document.getElementById('guide-body').style.display = guideOpen ? 'flex' : 'none';
     document.getElementById('guide-arrow').textContent = guideOpen ? '▼ Nascondi' : '▶ Mostra';
-  });
-
-  // COLLEGAMENTO PULSANTI HEADER E MAPPA
-  bindTap(document.getElementById('btn-live'), toggleRadarLive);
-  bindTap(document.getElementById('btn-sync'), () => syncFromDrive(true));
-  bindTap(document.getElementById('btn-drive-top'), openDriveModal);
-  bindTap(document.getElementById('btn-drive-bottom'), openDriveModal);
-  bindTap(document.getElementById('btn-drive-close'), closeDriveModal);
-  bindTap(document.getElementById('btn-drive-save'), saveDriveUrl);
-  bindTap(document.getElementById('btn-lock'), lockApp);
-  bindTap(document.getElementById('btn-layer'), toggleBaseMap);
-  bindTap(document.getElementById('btn-cai'), toggleCaiTrails);
-  bindTap(document.getElementById('btn-toggle-aspect'), () => toggleTerrainMode('aspect'));
-  bindTap(document.getElementById('btn-toggle-forest'), () => toggleTerrainMode('forest'));
-  bindTap(document.getElementById('btn-legend-toggle'), () => toggleLegendBox());
-  bindTap(document.getElementById('btn-legend-close'), () => toggleLegendBox(false));
-  bindTap(document.getElementById('btn-export-gpx'), exportGPX);
+  }
 
   // GPS SEMPRE ATTIVO + CENTRAMI + AUTO
   let gpsWatchId = null;
@@ -1426,7 +1369,7 @@
     );
   }
 
-  bindTap(document.getElementById('btn-center-gps'), () => {
+  function centerOnUser() {
     if (userCoords) {
       map.setView(userCoords, 15);
       analyzeAndShowPoint(userCoords[0], userCoords[1], null);
@@ -1449,7 +1392,7 @@
       },
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
     );
-  });
+  }
 
   // PIN AUTO PARCHEGGIATA
   const CAR_KEY = 'porcino_car_pin';
@@ -1476,7 +1419,7 @@
     updateCarDistance();
   }
 
-  bindTap(document.getElementById('btn-car'), () => {
+  function saveCarPin() {
     if (userCoords) {
       carCoords = [...userCoords];
       localStorage.setItem(CAR_KEY, JSON.stringify(carCoords));
@@ -1510,18 +1453,18 @@
       renderCarPin();
       showToast("🚗 Auto salvata sul punto!");
     }
-  });
+  }
 
-  bindTap(document.getElementById('car-center-btn'), () => {
+  function centerOnCar() {
     if (carCoords) map.setView(carCoords, 15);
-  });
+  }
 
-  bindTap(document.getElementById('car-del-btn'), () => {
+  function clearCarPin() {
     carCoords = null;
     localStorage.removeItem(CAR_KEY);
     renderCarPin();
     showToast("Pin Auto rimosso");
-  });
+  }
 
   function updateCarDistance() {
     if (!carCoords) return;
@@ -1610,14 +1553,12 @@
       const row = document.createElement('div');
       row.className = 'spot-item';
       row.innerHTML = `
-        <div class="js-spot-focus" style="cursor:pointer;">
+        <div onclick="map.setView([${p.lat},${p.lng}],15)" style="cursor:pointer;">
           <div style="font-weight:700;color:${isFungaia ? '#34d399' : '#fcd34d'};">${isFungaia ? '★' : '🍄'} ${p.zone}</div>
           <div style="font-size:10px;color:#94a3b8;">${p.elev || '--'}m • Vers. ${p.aspect || '--'} • ${p.forest || '--'} • ${p.timestamp}</div>
         </div>
-        <button type="button" class="js-spot-del" style="background:none;border:none;color:#ef4444;font-weight:800;font-size:16px;padding:6px 10px;cursor:pointer;">✕</button>
+        <button type="button" onclick="deleteSpot('${p.id}')" style="background:none;border:none;color:#ef4444;font-weight:800;font-size:16px;padding:6px 10px;cursor:pointer;">✕</button>
       `;
-      row.querySelector('.js-spot-focus').addEventListener('click', () => map.setView([p.lat, p.lng], 15));
-      bindTap(row.querySelector('.js-spot-del'), () => deleteSpot(p.id));
       listEl.appendChild(row);
     });
   }
