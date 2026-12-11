@@ -11,7 +11,8 @@
   <title>PorcinoRadar Pro — 5 Regioni</title>
 
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b1120'/%3E%3Cpath d='M210 265 C200 325 182 385 198 422 C212 448 300 448 314 422 C330 385 312 325 302 265 Z' fill='%23f8fafc'/%3E%3Cpath d='M92 260 C92 140 168 82 256 82 C344 82 420 140 420 260 C420 292 346 286 256 286 C166 286 92 292 92 260 Z' fill='%2392400e'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -31,7 +32,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg-dark); color: var(--text-main); }
 
-    /* SCHERMATA PIN */
     #lock-screen {
       position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at 50% 25%, #1e293b 0%, #090d16 80%);
@@ -50,7 +50,6 @@
     }
     .num-btn:active { background: rgba(245,158,11,0.3); border-color: var(--amber); }
 
-    /* APP PRINCIPALE */
     #app-shell { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
     header {
       height: 50px; padding: 0 10px; background: #0b1120; border-bottom: 1px solid var(--border);
@@ -69,9 +68,8 @@
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
 
     .workspace { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-    #map { flex: 1; width: 100%; z-index: 1; background: #0b1120; }
+    #map { flex: 1; width: 100%; z-index: 1; background: #1e293b; }
 
-    /* TASTI RAPIDI SU MAPPA */
     .map-fab-group {
       position: absolute; right: 10px; top: 12px; z-index: 800;
       display: flex; flex-direction: column; gap: 7px;
@@ -86,7 +84,6 @@
     .fab-btn.fungaia { border-color: #10b981; color: #6ee7b7; }
     .fab-btn.gps-active { background: #0369a1; border-color: #38bdf8; }
 
-    /* PANNELLO SCORREVOLE */
     .bottom-sheet {
       position: relative; z-index: 900; background: var(--panel-bg);
       border-top: 1px solid rgba(148,163,184,0.28); border-radius: 18px 18px 0 0;
@@ -103,7 +100,6 @@
     .drag-bar { width: 38px; height: 4px; background: #475569; border-radius: 4px; margin: 0 auto 4px; }
     .sheet-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 
-    /* CARD & FILTRI */
     .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
     .chip {
       padding: 6px 10px; border-radius: 20px; border: 1px solid var(--border);
@@ -124,7 +120,6 @@
     }
     .spot-item:last-child { border-bottom: none; }
 
-    /* MODALE DRIVE */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 5000;
       display: none; align-items: center; justify-content: center; padding: 16px;
@@ -147,7 +142,6 @@
 </head>
 <body>
 
-  <!-- PIN SCREEN -->
   <div id="lock-screen">
     <div style="font-size:38px;margin-bottom:6px;">🍄</div>
     <h2 style="font-size:19px;font-weight:800;">PorcinoRadar Pro</h2>
@@ -171,7 +165,6 @@
     </div>
   </div>
 
-  <!-- APP SHELL -->
   <div id="app-shell">
     <header>
       <div class="brand">
@@ -189,15 +182,13 @@
     <div class="workspace">
       <div id="map"></div>
 
-      <!-- TASTI RAPIDI SUL CAMPO -->
       <div class="map-fab-group">
         <button id="btn-gps" class="fab-btn" onclick="toggleGPS()">📍 GPS</button>
         <button class="fab-btn fungo" onclick="savePoint('fungo')">🍄 + Fungo</button>
         <button class="fab-btn fungaia" onclick="savePoint('fungaia')">★ Fungaia</button>
-        <button class="fab-btn" onclick="toggleLayer()">🛰️ Satellite</button>
+        <button id="btn-layer" class="fab-btn" onclick="toggleLayer()">🛰️ Satellite</button>
       </div>
 
-      <!-- PANNELLO SCORREVOLE -->
       <div id="bottom-sheet" class="bottom-sheet">
         <div class="sheet-header" onclick="cycleSheet()">
           <div style="width:100%;">
@@ -211,7 +202,7 @@
 
         <div class="sheet-scroll">
           <div class="filter-row">
-            <button class="chip active" onclick="filterRegion('ALL', this)">Tutte (55)</button>
+            <button class="chip active" onclick="filterRegion('ALL', this)">Tutte (22)</button>
             <button class="chip" onclick="filterRegion('Liguria', this)">Liguria</button>
             <button class="chip" onclick="filterRegion('Piemonte', this)">Piemonte</button>
             <button class="chip" onclick="filterRegion('Lombardia', this)">Lombardia</button>
@@ -219,7 +210,6 @@
             <button class="chip" onclick="filterRegion('Toscana', this)">Toscana</button>
           </div>
 
-          <!-- SCHEDA BOSCO SELEZIONATO -->
           <div class="card">
             <div class="card-title">
               <span id="sel-name">Seleziona un bosco sulla mappa</span>
@@ -233,7 +223,6 @@
             </div>
           </div>
 
-          <!-- LISTA FUNGAIE CONDIVISE -->
           <div class="card">
             <div class="card-title">
               <span>★ Fungaie & Funghi Condivisi (<span id="spots-count">0</span>)</span>
@@ -242,7 +231,6 @@
             <div id="spots-list" style="font-size:12px;color:#94a3b8;">Nessun punto salvato. Tocca ↻ Sync per scaricare da Drive.</div>
           </div>
 
-          <!-- IMPOSTAZIONI DRIVE NASCOSTE IN FONDO -->
           <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
             <div>
               <div style="font-size:11px;font-weight:700;">Sincronizzazione Google Drive</div>
@@ -255,7 +243,6 @@
     </div>
   </div>
 
-  <!-- MODALE DRIVE -->
   <div id="drive-modal" class="modal-backdrop">
     <div class="modal-box">
       <h3 style="font-size:15px;font-weight:800;">☁️ Collegamento Google Drive</h3>
@@ -271,12 +258,10 @@
   <div id="toast"></div>
 
 <script>
-  // REGISTRAZIONE SERVICE WORKER PER APP ANDROID
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // PIN 1988
   let currentPin = "";
   const CORRECT_PIN = "1988";
   function pressPin(n) {
@@ -305,7 +290,6 @@
     document.getElementById('lock-screen').classList.remove('hidden');
   }
 
-  // DATABASE BOSCHI (Liguria, Piemonte, Lombardia, Emilia, Toscana)
   const SPOTS_RADAR = [
     { name: "Piani di Praglia / Marcarolo", reg: "Liguria", lat: 44.515, lng: 8.812, elev: 820, aspect: "N-NO", forest: "Faggio / Castagno", score: 78, rain7d: 34, temp: 16 },
     { name: "Sassello / Foresta Deiva", reg: "Liguria", lat: 44.478, lng: 8.491, elev: 650, aspect: "N", forest: "Faggio / Abete", score: 85, rain7d: 42, temp: 15 },
@@ -331,15 +315,30 @@
     { name: "Garfagnana / Passo delle Radici", reg: "Toscana", lat: 44.205, lng: 10.485, elev: 1350, aspect: "NO", forest: "Faggio / Abete", score: 89, rain7d: 47, temp: 12 }
   ];
 
-  // MAPPA LEAFLET
+  // MAPPA SENZA API KEY: OpenTopoMap (sentieri e curve di livello) + Satellite Esri
   const map = L.map('map', { zoomControl: false }).setView([44.48, 9.05], 9);
-  const darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18 }).addTo(map);
-  const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 });
+  const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    maxZoom: 17,
+    attribution: '© OpenTopoMap'
+  }).addTo(map);
+  const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 18,
+    attribution: '© Esri'
+  });
+
   let isSat = false;
   function toggleLayer() {
     isSat = !isSat;
-    if (isSat) { map.removeLayer(darkLayer); satLayer.addTo(map); }
-    else { map.removeLayer(satLayer); darkLayer.addTo(map); }
+    const btn = document.getElementById('btn-layer');
+    if (isSat) {
+      map.removeLayer(topoLayer);
+      satLayer.addTo(map);
+      btn.textContent = '🗺️ Sentieri';
+    } else {
+      map.removeLayer(satLayer);
+      topoLayer.addTo(map);
+      btn.textContent = '🛰️ Satellite';
+    }
   }
 
   let radarLive = true;
@@ -351,7 +350,6 @@
     showToast(radarLive ? "Radar Meteo Live attivo" : "Radar in pausa (risparmio dati/batteria)");
   }
 
-  // DISEGNO CERCHI RADAR
   const radarLayerGroup = L.layerGroup().addTo(map);
   let activeSpot = SPOTS_RADAR[0];
 
@@ -360,7 +358,7 @@
     SPOTS_RADAR.filter(s => regionFilter === 'ALL' || s.reg === regionFilter).forEach(s => {
       const color = s.score >= 85 ? '#10b981' : (s.score >= 75 ? '#f59e0b' : '#38bdf8');
       const circle = L.circleMarker([s.lat, s.lng], {
-        radius: 10, fillColor: color, color: '#fff', weight: 1.5, fillOpacity: 0.75
+        radius: 10, fillColor: color, color: '#0f172a', weight: 2, fillOpacity: 0.88
       }).addTo(radarLayerGroup);
       circle.on('click', () => selectRadarSpot(s));
     });
@@ -384,7 +382,6 @@
     renderRadarSpots(reg);
   }
 
-  // PANNELLO SCORREVOLE
   let sheetState = 0;
   function cycleSheet() {
     const el = document.getElementById('bottom-sheet');
@@ -392,7 +389,6 @@
     el.className = 'bottom-sheet' + (sheetState === 1 ? ' expanded' : (sheetState === 2 ? ' collapsed' : ''));
   }
 
-  // GPS UTENTE
   let gpsWatchId = null, userMarker = null;
   function toggleGPS() {
     const btn = document.getElementById('btn-gps');
@@ -408,7 +404,7 @@
     gpsWatchId = navigator.geolocation.watchPosition(pos => {
       const { latitude, longitude } = pos.coords;
       if (!userMarker) {
-        userMarker = L.circleMarker([latitude, longitude], { radius: 8, fillColor: '#38bdf8', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(map);
+        userMarker = L.circleMarker([latitude, longitude], { radius: 8, fillColor: '#38bdf8', color: '#0f172a', weight: 2, fillOpacity: 1 }).addTo(map);
         map.setView([latitude, longitude], 14);
       } else {
         userMarker.setLatLng([latitude, longitude]);
@@ -416,7 +412,6 @@
     }, () => alert("Attiva i permessi GPS sul telefono"), { enableHighAccuracy: true });
   }
 
-  // GESTIONE DRIVE URL
   const DRIVE_KEY = 'porcino_drive_url';
   function updateDriveUI() {
     const url = localStorage.getItem(DRIVE_KEY);
@@ -451,7 +446,6 @@
     syncFromDrive(true);
   }
 
-  // ARCHIVIO FUNGAIE CONDIVISE
   const SPOTS_KEY = 'porcino_saved_spots';
   let savedSpots = JSON.parse(localStorage.getItem(SPOTS_KEY) || "[]");
   const userSpotsLayer = L.layerGroup().addTo(map);
@@ -472,7 +466,7 @@
       const marker = L.circleMarker([p.lat, p.lng], {
         radius: isFungaia ? 9 : 6,
         fillColor: isFungaia ? '#10b981' : '#f59e0b',
-        color: '#fff', weight: 2, fillOpacity: 0.95
+        color: '#0f172a', weight: 2, fillOpacity: 0.95
       }).addTo(userSpotsLayer);
       marker.bindPopup(`<b>${isFungaia ? '★ Fungaia' : '🍄 Fungo'}</b><br>${p.zone}<br><small>${p.timestamp}</small>`);
 
