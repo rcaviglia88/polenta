@@ -10,2013 +10,594 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <title>PorcinoRadar Pro — 5 Regioni</title>
 
-  <link id="app-icon-link" rel="icon" type="image/svg+xml" />
-  <link id="apple-touch-icon-link" rel="apple-touch-icon" />
-  <link id="manifest-link" rel="manifest" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b1120'/%3E%3Cpath d='M210 265 C200 325 182 385 198 422 C212 448 300 448 314 422 C330 385 312 325 302 265 Z' fill='%23f8fafc'/%3E%3Cpath d='M92 260 C92 140 168 82 256 82 C344 82 420 140 420 260 C420 292 346 286 256 286 C166 286 92 292 92 260 Z' fill='%2392400e'/%3E%3C/svg%3E" />
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
-  <script>
-    (function setupPWA() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <defs>
-          <radialGradient id="bg" cx="50%" cy="35%" r="70%">
-            <stop offset="0%" stop-color="#1e293b"/>
-            <stop offset="100%" stop-color="#090d16"/>
-          </radialGradient>
-          <linearGradient id="cap" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#b45309"/>
-            <stop offset="55%" stop-color="#78350f"/>
-            <stop offset="100%" stop-color="#451a03"/>
-          </linearGradient>
-          <linearGradient id="stem" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#e7e5e4"/>
-            <stop offset="50%" stop-color="#fafaf9"/>
-            <stop offset="100%" stop-color="#d6d3d1"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-        <circle cx="256" cy="256" r="210" fill="none" stroke="#10b981" stroke-width="4" stroke-opacity="0.28" stroke-dasharray="14 10"/>
-        <circle cx="256" cy="256" r="155" fill="none" stroke="#f59e0b" stroke-width="3" stroke-opacity="0.25"/>
-        <path d="M214 252 C202 315, 186 385, 212 414 C232 432, 280 432, 300 414 C326 385, 310 315, 298 252 Z" fill="url(#stem)"/>
-        <ellipse cx="256" cy="255" rx="134" ry="26" fill="#fef08a"/>
-        <path d="M114 252 C114 148, 178 96, 256 96 C334 96, 398 148, 398 252 C398 268, 336 274, 256 274 C176 274, 114 268, 114 252 Z" fill="url(#cap)"/>
-        <path d="M158 175 C182 135, 224 120, 272 122" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" stroke-opacity="0.55"/>
-        <circle cx="386" cy="126" r="22" fill="#10b981" stroke="#090d16" stroke-width="6"/>
-      </svg>`;
-
-      const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
-      document.getElementById("app-icon-link").href = svgUrl;
-
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement("canvas");
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, 512, 512);
-        const pngUrl = canvas.toDataURL("image/png");
-        document.getElementById("apple-touch-icon-link").href = pngUrl;
-
-        const manifest = {
-          name: "PorcinoRadar Pro",
-          short_name: "PorcinoRadar",
-          description: "Radar micologico, fungaie su Google Drive e previsione buttate",
-          start_url: window.location.href,
-          display: "standalone",
-          orientation: "portrait",
-          background_color: "#0b1120",
-          theme_color: "#0b1120",
-          icons: [
-            { src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" },
-            { src: pngUrl, sizes: "192x192", type: "image/png" }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        document.getElementById("manifest-link").href = URL.createObjectURL(manifestBlob);
-      };
-      img.src = svgUrl;
-    })();
-  </script>
-
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
+      --bg-dark: #090d16;
+      --panel-bg: rgba(15, 23, 42, 0.94);
+      --border: rgba(148, 163, 184, 0.18);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
       --green: #10b981;
-      --red: #ef4444;
+      --amber: #f59e0b;
       --blue: #38bdf8;
-      --purple: #a855f7;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --red: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { background: var(--bg); color: var(--text); height: 100%; width: 100%; overflow: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg-dark); color: var(--text-main); }
 
-    /* ================= PIN 1988 ================= */
-    #pin-screen {
+    /* SCHERMATA PIN */
+    #lock-screen {
       position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at 50% 25%, #1e293b 0%, #090d16 80%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; text-align: center;
+      padding: 20px; transition: opacity 0.3s ease;
     }
-    .pin-logo {
-      width: 84px; height: 84px; border-radius: 22px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 0 1px rgba(245,158,11,0.35);
-      margin-bottom: 14px;
-    }
-    .pin-title { font-size: 1.35rem; font-weight: 800; }
-    .pin-sub { font-size: 0.84rem; color: var(--muted); margin-top: 4px; margin-bottom: 20px; }
-    .pin-dots { display: flex; gap: 14px; margin-bottom: 24px; }
-    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); transition: all 0.15s ease; }
-    .pin-dot.filled { background: var(--accent); border-color: var(--accent); transform: scale(1.1); }
+    #lock-screen.hidden { opacity: 0; pointer-events: none; }
+    .pin-dots { display: flex; gap: 14px; margin: 18px 0 24px; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #475569; transition: 0.15s; }
+    .pin-dot.filled { background: var(--amber); border-color: var(--amber); transform: scale(1.15); }
     .pin-dot.error { background: var(--red); border-color: var(--red); }
-    .keypad { display: grid; grid-template-columns: repeat(3, 74px); gap: 12px; }
-    .key-btn {
-      height: 64px; border-radius: 18px; border: 1px solid var(--border);
-      background: rgba(30,41,59,0.85); color: var(--text);
-      font-size: 1.45rem; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+    .numpad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; }
+    .num-btn {
+      height: 62px; border-radius: 16px; border: 1px solid rgba(148,163,184,0.2);
+      background: rgba(30,41,59,0.7); color: #fff; font-size: 22px; font-weight: 700; cursor: pointer;
     }
-    .key-btn:active { transform: scale(0.93); background: var(--accent); color: #000; }
-    .key-btn.key-fn { font-size: 0.95rem; color: var(--muted); }
-    #pin-msg { height: 20px; margin-top: 14px; font-size: 0.82rem; color: var(--red); font-weight: 600; }
+    .num-btn:active { background: rgba(245,158,11,0.3); border-color: var(--amber); }
 
-    /* ================= MODALI (POP-UP ALERT & DRIVE CONFIG) ================= */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 9500;
-      background: rgba(9,13,22,0.8); backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; padding: 18px;
-    }
-    .modal-box {
-      width: 100%; max-width: 440px; max-height: 84vh;
-      background: var(--panel); border: 1px solid rgba(16,185,129,0.45);
-      border-radius: 20px; padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
-      display: flex; flex-direction: column; gap: 12px;
-      animation: popIn 0.22s ease-out;
-    }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.94) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .modal-badge {
-      display: inline-block; background: rgba(16,185,129,0.2); color: var(--green);
-      border: 1px solid rgba(16,185,129,0.45); font-size: 0.70rem; font-weight: 800;
-      padding: 2px 8px; border-radius: 99px; text-transform: uppercase;
-    }
-    .modal-title { font-size: 1.12rem; font-weight: 800; margin-top: 4px; }
-    .modal-close {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      width: 32px; height: 32px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer;
-    }
-    .modal-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .alert-zone-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .modal-footer { display: flex; gap: 8px; }
-    .modal-btn-primary {
-      flex: 1; background: var(--green); color: #052e16; border: none;
-      padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
-    }
-    .modal-btn-mail {
-      background: var(--card); color: var(--blue); border: 1px solid var(--border);
-      padding: 10px 12px; border-radius: 11px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
-    }
-    .drive-input {
-      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 10px; font-size: 0.82rem;
-    }
-
-    /* ================= APP PRINCIPALE ================= */
-    #app-shell { display: none; flex-direction: column; height: 100%; width: 100%; position: relative; }
-
+    /* APP PRINCIPALE */
+    #app-shell { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
     header {
-      background: rgba(17,24,39,0.96); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: calc(8px + var(--safe-top)) 12px 8px 12px;
-      z-index: 1000; flex-shrink: 0;
+      height: 50px; padding: 0 10px; background: #0b1120; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; z-index: 1000; flex-shrink: 0;
     }
-    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
-    .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
-    .brand-icon { width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0; }
-    .brand h1 { font-size: 0.94rem; font-weight: 800; }
-    .badge {
-      background: rgba(16,185,129,0.16); color: var(--green);
-      border: 1px solid rgba(16,185,129,0.4); padding: 2px 7px;
-      border-radius: 99px; font-size: 0.67rem; font-weight: 700; white-space: nowrap;
+    .brand { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; }
+    .top-actions { display: flex; align-items: center; gap: 5px; }
+    .pill-btn {
+      background: rgba(30,41,59,0.9); border: 1px solid var(--border); color: var(--text-main);
+      padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
     }
-    .alert-bell-btn {
-      background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.5);
-      color: var(--green); border-radius: 8px; padding: 4px 8px;
-      font-size: 0.71rem; font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
-    .alert-bell-btn.idle { background: var(--card); border-color: var(--border); color: var(--muted); font-weight: 600; }
+    .pill-btn.live { border-color: rgba(16,185,129,0.5); color: #34d399; }
+    .pill-btn.sync { border-color: rgba(56,189,248,0.5); color: #38bdf8; }
+    .pill-btn.drive-warn { border-color: rgba(245,158,11,0.6); color: #fbbf24; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
 
-    .controls-scroll {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
-      scrollbar-width: none; -ms-overflow-style: none;
-    }
-    .controls-scroll::-webkit-scrollbar { display: none; }
+    .workspace { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    #map { flex: 1; width: 100%; z-index: 1; background: #0b1120; }
 
-    select, .btn {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 9px; border-radius: 9px; font-size: 0.77rem; font-weight: 600;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    /* TASTI RAPIDI SU MAPPA */
+    .map-fab-group {
+      position: absolute; right: 10px; top: 12px; z-index: 800;
+      display: flex; flex-direction: column; gap: 7px;
     }
-    .btn-active { background: var(--accent) !important; color: #000 !important; border-color: var(--accent) !important; }
-    .btn-drive-ok { border-color: var(--green) !important; color: var(--green) !important; }
-
-    main { display: flex; flex: 1; position: relative; overflow: hidden; min-height: 0; }
-    #map-wrap { flex: 1; position: relative; height: 100%; width: 100%; background: #1e293b; }
-    #map { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-    .map-legend {
-      position: absolute; top: 10px; left: 10px; z-index: 800;
-      background: rgba(11,17,32,0.88); backdrop-filter: blur(6px); color: var(--text);
-      border: 1px solid var(--border); padding: 6px 9px; border-radius: 10px;
-      font-size: 0.67rem; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-      display: flex; flex-direction: column; gap: 3px; pointer-events: none;
-    }
-    .legend-row { display: flex; align-items: center; gap: 6px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; border: 1.5px solid #fff; flex-shrink: 0; }
-    .swatch { width: 11px; height: 9px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
-    .line-swatch { width: 14px; height: 3px; display: inline-block; flex-shrink: 0; }
-
-    /* Tasti rapidi sul campo (destra) */
-    .field-bar {
-      position: absolute; right: 10px; top: 96px; z-index: 800;
-      display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
-    }
-    .field-fab {
-      background: rgba(17,24,39,0.94); backdrop-filter: blur(6px);
-      border: 1px solid var(--border); color: var(--text);
-      padding: 8px 11px; border-radius: 11px; font-size: 0.76rem; font-weight: 800;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.5); cursor: pointer;
+    .fab-btn {
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148,163,184,0.3);
+      color: #fff; padding: 9px 11px; border-radius: 12px; font-size: 11px; font-weight: 800;
+      cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.45);
       display: flex; align-items: center; gap: 6px;
     }
-    .fab-fungo { border-color: rgba(245,158,11,0.65); color: #fbbf24; }
-    .fab-fungaia { border-color: rgba(16,185,129,0.75); color: #34d399; }
-    .fab-car { border-color: rgba(56,189,248,0.65); color: #38bdf8; }
-    .car-compass-badge {
-      background: rgba(14,116,144,0.92); border: 1px solid #38bdf8; color: #f0f9ff;
-      padding: 6px 10px; border-radius: 11px; font-size: 0.75rem; font-weight: 800;
-      display: none; align-items: center; gap: 7px; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    .fab-btn.fungo { border-color: #f59e0b; color: #fcd34d; }
+    .fab-btn.fungaia { border-color: #10b981; color: #6ee7b7; }
+    .fab-btn.gps-active { background: #0369a1; border-color: #38bdf8; }
+
+    /* PANNELLO SCORREVOLE */
+    .bottom-sheet {
+      position: relative; z-index: 900; background: var(--panel-bg);
+      border-top: 1px solid rgba(148,163,184,0.28); border-radius: 18px 18px 0 0;
+      height: 44%; min-height: 54px; max-height: 86%;
+      display: flex; flex-direction: column; transition: height 0.25s ease;
+      box-shadow: 0 -8px 25px rgba(0,0,0,0.55);
     }
-    .compass-arrow { display: inline-block; font-size: 1rem; transition: transform 0.15s linear; }
-
-    /* Toast conferma salvataggio rapido */
-    #toast-msg {
-      position: fixed; top: calc(106px + var(--safe-top)); left: 50%; transform: translateX(-50%);
-      z-index: 9600; background: rgba(16,185,129,0.95); color: #052e16;
-      padding: 8px 14px; border-radius: 99px; font-size: 0.78rem; font-weight: 800;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: none; white-space: nowrap;
+    .bottom-sheet.collapsed { height: 54px; }
+    .bottom-sheet.expanded { height: 82%; }
+    .sheet-header {
+      padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); cursor: pointer; flex-shrink: 0;
     }
+    .drag-bar { width: 38px; height: 4px; background: #475569; border-radius: 4px; margin: 0 auto 4px; }
+    .sheet-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 
-    #sidebar {
-      width: 460px; max-width: 100%; background: var(--panel);
-      border-left: 1px solid var(--border);
-      overflow-y: auto; padding: 12px 14px calc(16px + var(--safe-bottom)) 14px;
-      display: flex; flex-direction: column; gap: 10px; z-index: 900;
+    /* CARD & FILTRI */
+    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      padding: 6px 10px; border-radius: 20px; border: 1px solid var(--border);
+      background: rgba(30,41,59,0.6); color: var(--text-muted); font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
     }
-    .drawer-handle-bar { display: none; }
+    .chip.active { background: rgba(245,158,11,0.2); border-color: var(--amber); color: #fcd34d; }
+    .card { background: rgba(30,41,59,0.55); border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
+    .card-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
 
-    @media (max-width: 860px) {
-      #sidebar {
-        position: fixed; left: 0; right: 0; bottom: 0; width: 100%;
-        height: 44vh; max-height: 82vh;
-        border-left: none; border-top: 1px solid var(--border);
-        border-radius: 20px 20px 0 0;
-        box-shadow: 0 -10px 30px rgba(0,0,0,0.6);
-        transition: height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-        padding-top: 6px;
-      }
-      #sidebar.expanded { height: 78vh; }
-      #sidebar.minimized { height: 62px; overflow: hidden; }
-      .drawer-handle-bar {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 4px 4px 8px 4px; cursor: pointer; user-select: none; flex-shrink: 0;
-      }
-      .drawer-pill { width: 42px; height: 5px; border-radius: 99px; background: var(--border); margin: 0 auto; }
-      .drawer-controls { display: flex; gap: 6px; }
-      .drawer-btn {
-        background: var(--card); border: 1px solid var(--border); color: var(--text);
-        border-radius: 8px; padding: 3px 8px; font-size: 0.72rem; font-weight: 600;
-      }
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .metric-box { background: rgba(15,23,42,0.7); padding: 7px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.1); }
+    .metric-lbl { font-size: 10px; color: var(--text-muted); }
+    .metric-val { font-size: 13px; font-weight: 800; margin-top: 2px; }
+
+    .spot-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,0.1); font-size: 12px;
     }
+    .spot-item:last-child { border-bottom: none; }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 12px; }
-    .card-title {
-      font-size: 0.70rem; text-transform: uppercase; letter-spacing: 0.5px;
-      color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+    /* MODALE DRIVE */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 5000;
+      display: none; align-items: center; justify-content: center; padding: 16px;
     }
-    .metric-big { font-size: 1.15rem; font-weight: 800; }
-    .metric-sub { font-size: 0.80rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    .pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; margin-top: 5px; }
-    .pill-ok { background: rgba(16,185,129,0.18); color: var(--green); }
-    .pill-warn { background: rgba(245,158,11,0.18); color: var(--accent); }
-    .pill-bad { background: rgba(239,68,68,0.18); color: var(--red); }
-    .pill-blue { background: rgba(56,189,248,0.18); color: var(--blue); }
-
-    .forecast-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
-    .f-day {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 4px; text-align: center; font-size: 0.70rem;
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #0f172a; border: 1px solid #334155; border-radius: 16px;
+      padding: 18px; width: 100%; max-width: 420px;
     }
-
-    .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .links a {
-      text-decoration: none; background: var(--bg); color: var(--blue);
-      border: 1px solid var(--border); padding: 6px 9px; border-radius: 8px; font-size: 0.74rem; font-weight: 600;
+    .input-url {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569;
+      background: #090d16; color: #fff; font-size: 12px; margin: 10px 0 14px;
     }
-
-    .ranking-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; border-radius: 9px; background: var(--bg);
-      border: 1px solid var(--border); margin-top: 6px; cursor: pointer;
-    }
-    .score-badge { font-weight: 800; padding: 3px 8px; border-radius: 7px; font-size: 0.78rem; white-space: nowrap; }
-
-    .guide-list { display: flex; flex-direction: column; gap: 6px; font-size: 0.77rem; color: #cbd5e1; line-height: 1.35; }
-    .guide-item { display: flex; align-items: flex-start; gap: 8px; background: var(--bg); padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); }
-
-    .micro-box {
-      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
-      background: rgba(11,17,32,0.8); border: 1px solid var(--border);
-      font-size: 0.76rem; color: #e2e8f0; line-height: 1.38;
+    #toast {
+      position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #052e16; font-weight: 800; font-size: 12px;
+      padding: 8px 16px; border-radius: 20px; z-index: 6000; display: none; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
     }
   </style>
 </head>
 <body>
 
-  <div id="toast-msg">Salvato!</div>
-
-  <!-- PIN 1988 -->
-  <div id="pin-screen">
-    <svg class="pin-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-      <rect width="512" height="512" rx="112" fill="#0f172a"/>
-      <circle cx="256" cy="256" r="205" fill="none" stroke="#10b981" stroke-width="5" stroke-opacity="0.3" stroke-dasharray="14 10"/>
-      <path d="M214 252 C202 315, 186 385, 212 414 C232 432, 280 432, 300 414 C326 385, 310 315, 298 252 Z" fill="#f5f5f4"/>
-      <ellipse cx="256" cy="255" rx="134" ry="26" fill="#fef08a"/>
-      <path d="M114 252 C114 148, 178 96, 256 96 C334 96, 398 148, 398 252 C398 268, 336 274, 256 274 C176 274, 114 268, 114 252 Z" fill="#92400e"/>
-      <circle cx="386" cy="126" r="22" fill="#10b981" stroke="#0f172a" stroke-width="6"/>
-    </svg>
-    <div class="pin-title">PorcinoRadar Pro</div>
-    <div class="pin-sub">Inserisci il PIN per avviare il radar di crescita</div>
+  <!-- PIN SCREEN -->
+  <div id="lock-screen">
+    <div style="font-size:38px;margin-bottom:6px;">🍄</div>
+    <h2 style="font-size:19px;font-weight:800;">PorcinoRadar Pro</h2>
+    <p style="font-size:12px;color:#94a3b8;margin-top:4px;">Inserisci il PIN (1988)</p>
     <div class="pin-dots" id="pin-dots">
-      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
     </div>
-    <div class="keypad">
-      <button type="button" class="key-btn" data-key="1">1</button>
-      <button type="button" class="key-btn" data-key="2">2</button>
-      <button type="button" class="key-btn" data-key="3">3</button>
-      <button type="button" class="key-btn" data-key="4">4</button>
-      <button type="button" class="key-btn" data-key="5">5</button>
-      <button type="button" class="key-btn" data-key="6">6</button>
-      <button type="button" class="key-btn" data-key="7">7</button>
-      <button type="button" class="key-btn" data-key="8">8</button>
-      <button type="button" class="key-btn" data-key="9">9</button>
-      <button type="button" class="key-btn key-fn" data-key="C">Canc</button>
-      <button type="button" class="key-btn" data-key="0">0</button>
-      <button type="button" class="key-btn key-fn" data-key="B">⌫</button>
-    </div>
-    <div id="pin-msg"></div>
-  </div>
-
-  <!-- POP-UP ALERT AUTOMATICO QUANDO SI PREVEDE CRESCITA -->
-  <div id="growth-modal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div>
-          <span class="modal-badge" id="modal-badge-text">Allerta Buttata Rilevata</span>
-          <div class="modal-title" id="modal-title-text">Condizioni di crescita attive!</div>
-        </div>
-        <button type="button" class="modal-close" id="btn-close-modal">✕</button>
-      </div>
-      <div style="font-size:0.80rem; color:var(--muted); line-height:1.4;" id="modal-subtitle">
-        Boschi sopra soglia o con netto miglioramento meteo-micologico:
-      </div>
-      <div class="modal-list" id="modal-zones-list"></div>
-      <div class="modal-footer">
-        <button type="button" id="btn-modal-mail" class="modal-btn-mail">Invia Report Email</button>
-        <button type="button" class="modal-btn-primary" id="btn-modal-ok">Vedi sulla Mappa</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE CONFIGURAZIONE GOOGLE DRIVE (rcaviglia88@gmail.com) -->
-  <div id="drive-modal" class="modal-backdrop">
-    <div class="modal-box" style="border-color: rgba(56,189,248,0.5);">
-      <div class="modal-header">
-        <div>
-          <span class="modal-badge" style="background:rgba(56,189,248,0.2); color:#38bdf8; border-color:rgba(56,189,248,0.45);">Sync Google Drive & Gmail</span>
-          <div class="modal-title">Collega rcaviglia88@gmail.com</div>
-        </div>
-        <button type="button" class="modal-close" id="btn-close-drive">✕</button>
-      </div>
-      <div style="font-size:0.79rem; color:var(--muted); line-height:1.45;">
-        Incolla qui l'URL della Web App ottenuto da <b>script.google.com</b> (termina con <code>/exec</code>). Ogni uscita creerà automaticamente una cartella <b>Data + Località</b> su Drive con Foglio Google e file <code>.gpx</code>.
-      </div>
-      <input type="url" id="drive-webhook-input" class="drive-input" placeholder="https://script.google.com/macros/s/.../exec" />
-      <div style="font-size:0.75rem; color:#94a3b8;" id="drive-sync-status">Stato: In attesa di configurazione</div>
-      <div class="modal-footer">
-        <button type="button" class="modal-btn-mail" id="btn-sync-now">Sincronizza Coda Ora</button>
-        <button type="button" class="modal-btn-primary" id="btn-save-drive-url">Salva Collegamento</button>
-      </div>
+    <div class="numpad">
+      <button class="num-btn" onclick="pressPin('1')">1</button>
+      <button class="num-btn" onclick="pressPin('2')">2</button>
+      <button class="num-btn" onclick="pressPin('3')">3</button>
+      <button class="num-btn" onclick="pressPin('4')">4</button>
+      <button class="num-btn" onclick="pressPin('5')">5</button>
+      <button class="num-btn" onclick="pressPin('6')">6</button>
+      <button class="num-btn" onclick="pressPin('7')">7</button>
+      <button class="num-btn" onclick="pressPin('8')">8</button>
+      <button class="num-btn" onclick="pressPin('9')">9</button>
+      <button class="num-btn" onclick="clearPin()" style="font-size:14px;color:#94a3b8;">CANC</button>
+      <button class="num-btn" onclick="pressPin('0')">0</button>
+      <button class="num-btn" onclick="checkPin()" style="font-size:14px;color:#10b981;">OK</button>
     </div>
   </div>
 
   <!-- APP SHELL -->
   <div id="app-shell">
     <header>
-      <div class="top-bar">
-        <div class="brand">
-          <svg class="brand-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-            <rect width="512" height="512" rx="112" fill="#1e293b"/>
-            <path d="M214 252 C202 315, 186 385, 212 414 C232 432, 280 432, 300 414 C326 385, 310 315, 298 252 Z" fill="#f5f5f4"/>
-            <ellipse cx="256" cy="255" rx="134" ry="26" fill="#fef08a"/>
-            <path d="M114 252 C114 148, 178 96, 256 96 C334 96, 398 148, 398 252 C398 268, 336 274, 256 274 C176 274, 114 268, 114 252 Z" fill="#b45309"/>
-          </svg>
-          <h1>PorcinoRadar</h1>
-          <span class="badge" id="scan-status">Avvio...</span>
-        </div>
-        <div style="display:flex; gap:5px; align-items:center;">
-          <button type="button" class="alert-bell-btn idle" id="btn-open-alerts">Alert (0)</button>
-          <button type="button" class="btn" id="btn-drive-cfg" style="padding:4px 7px; font-size:0.71rem;">Drive</button>
-          <button type="button" class="btn" id="btn-lock" style="padding:4px 7px; font-size:0.71rem;">Blocca</button>
-        </div>
+      <div class="brand">
+        <span>🍄</span>
+        <span>PorcinoRadar</span>
       </div>
-
-      <div class="controls-scroll">
-        <select id="region-jump">
-          <option value="ALL" selected>Regione: Tutte (5)</option>
-          <option value="LIG">Liguria</option>
-          <option value="PIE">Piemonte</option>
-          <option value="EMR">Emilia-Romagna</option>
-          <option value="TOS">Toscana</option>
-          <option value="TRE">Trentino-AA</option>
-        </select>
-        <select id="threshold-select" title="Soglia Pop-up Alert">
-          <option value="70">Alert Pop-up: &ge;70</option>
-          <option value="75" selected>Alert Pop-up: &ge;75</option>
-          <option value="80">Alert Pop-up: &ge;80</option>
-        </select>
-        <button type="button" class="btn btn-active" id="btn-radar">Radar: ON</button>
-        <button type="button" class="btn btn-active" id="btn-my-spots">Miei Punti: ON</button>
-        <button type="button" class="btn" id="btn-forests">Boschi: OFF</button>
-        <button type="button" class="btn" id="btn-aspect">Esposizione: OFF</button>
-        <button type="button" class="btn" id="btn-trails">Sentieri CAI/SAT: OFF</button>
-        <button type="button" class="btn" id="btn-forest-roads">Mulattiere: OFF</button>
-        <button type="button" class="btn btn-active" id="btn-inat">iNaturalist: ON</button>
-        <select id="month-select">
-          <option value="" selected>Mese: Tutti</option>
-          <option value="5">Maggio</option>
-          <option value="6">Giugno</option>
-          <option value="7">Luglio</option>
-          <option value="8">Agosto</option>
-          <option value="9">Settembre</option>
-          <option value="10">Ottobre</option>
-          <option value="11">Novembre</option>
-        </select>
-        <label class="btn" style="display:inline-flex; align-items:center;">
-          Importa .GPX
-          <input type="file" id="gpx-input" accept=".gpx" style="display:none" />
-        </label>
+      <div class="top-actions">
+        <button id="btn-live" class="pill-btn live" onclick="toggleRadarLive()">● Radar Live</button>
+        <button id="btn-sync" class="pill-btn sync" onclick="syncFromDrive(true)">↻ Sync</button>
+        <button id="btn-drive-top" class="pill-btn drive-warn" onclick="openDriveModal()">☁️ Collega Drive</button>
+        <button class="pill-btn" onclick="lockApp()">🔒</button>
       </div>
     </header>
 
-    <main>
-      <div id="map-wrap">
-        <div id="map"></div>
-        <div class="map-legend">
-          <div class="legend-row"><span class="dot" style="background:#10b981;"></span> <b>Verde (70–100):</b> Ottimo / Buttata</div>
-          <div class="legend-row"><span class="dot" style="background:#f59e0b;"></span> <b>Giallo (45–69):</b> Innesco / Discreto</div>
-          <div class="legend-row"><span class="dot" style="background:#ef4444;"></span> <b>Rosso (0–44):</b> Sfavorevole</div>
-          <div class="legend-row"><span class="dot" style="background:#34d399; border-color:#fbbf24;"></span> <b>Verde/Oro:</b> Fungaia salvata</div>
-          <div class="legend-row"><span class="dot" style="background:#fbbf24;"></span> <b>Giallo:</b> Fungo singolo</div>
-          <div class="legend-row" id="legend-inat"><span class="dot" style="background:#38bdf8;"></span> <b id="inat-count-label">Azzurro: iNaturalist</b></div>
-          <div id="legend-forest-roads" style="display:none; border-top:1px solid #334155; padding-top:3px; margin-top:2px;">
-            <div class="legend-row"><span class="line-swatch" style="border-top:3px dashed #d97706;"></span> <b>Strade forestali</b></div>
-            <div class="legend-row"><span class="line-swatch" style="background:#ec4899;"></span> <b>Mulattiere</b></div>
-          </div>
-        </div>
+    <div class="workspace">
+      <div id="map"></div>
 
-        <div class="field-bar">
-          <button type="button" class="field-fab" id="btn-gps">Mia Posizione</button>
-          <button type="button" class="field-fab fab-car" id="btn-save-car">Salva Auto</button>
-          <div class="car-compass-badge" id="car-compass-badge">
-            <span class="compass-arrow" id="car-arrow">↑</span>
-            <span id="car-dist-label">Auto salvata</span>
-            <button type="button" id="btn-clear-car" title="Rimuovi Auto a fine giro" style="background:none; border:none; color:#bae6fd; font-weight:800; cursor:pointer; margin-left:2px;">✕</button>
-          </div>
-          <button type="button" class="field-fab fab-fungo" id="btn-save-fungo">+ Fungo</button>
-          <button type="button" class="field-fab fab-fungaia" id="btn-save-fungaia">★ Fungaia</button>
-        </div>
+      <!-- TASTI RAPIDI SUL CAMPO -->
+      <div class="map-fab-group">
+        <button id="btn-gps" class="fab-btn" onclick="toggleGPS()">📍 GPS</button>
+        <button class="fab-btn fungo" onclick="savePoint('fungo')">🍄 + Fungo</button>
+        <button class="fab-btn fungaia" onclick="savePoint('fungaia')">★ Fungaia</button>
+        <button class="fab-btn" onclick="toggleLayer()">🛰️ Satellite</button>
       </div>
 
-      <aside id="sidebar">
-        <div class="drawer-handle-bar" id="drawer-bar">
-          <span style="font-size:0.74rem; font-weight:700; color:var(--accent);">Dati Versante & Fungaie</span>
-          <div class="drawer-pill"></div>
-          <div class="drawer-controls">
-            <button type="button" class="drawer-btn" id="btn-drawer-min">Mappa</button>
-            <button type="button" class="drawer-btn" id="btn-drawer-max">Espandi</button>
+      <!-- PANNELLO SCORREVOLE -->
+      <div id="bottom-sheet" class="bottom-sheet">
+        <div class="sheet-header" onclick="cycleSheet()">
+          <div style="width:100%;">
+            <div class="drag-bar"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;font-weight:800;">📊 Dati Versante & Fungaie Condivise</span>
+              <span id="sheet-toggle-lbl" style="font-size:11px;color:#38bdf8;font-weight:700;">Mappa / Espandi ↕</span>
+            </div>
           </div>
         </div>
 
-        <div id="telemetry-panel" style="display:none; flex-direction:column; gap:9px;">
+        <div class="sheet-scroll">
+          <div class="filter-row">
+            <button class="chip active" onclick="filterRegion('ALL', this)">Tutte (55)</button>
+            <button class="chip" onclick="filterRegion('Liguria', this)">Liguria</button>
+            <button class="chip" onclick="filterRegion('Piemonte', this)">Piemonte</button>
+            <button class="chip" onclick="filterRegion('Lombardia', this)">Lombardia</button>
+            <button class="chip" onclick="filterRegion('Emilia', this)">Emilia</button>
+            <button class="chip" onclick="filterRegion('Toscana', this)">Toscana</button>
+          </div>
+
+          <!-- SCHEDA BOSCO SELEZIONATO -->
           <div class="card">
             <div class="card-title">
-              <span>Microclima & Finestra di Crescita</span>
-              <span id="coords-label">--</span>
+              <span id="sel-name">Seleziona un bosco sulla mappa</span>
+              <span id="sel-score" style="color:#10b981;font-size:13px;">--/100</span>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div class="metric-big" id="zone-name">Analisi Versante</div>
-              <span id="point-score-badge" class="score-badge">--/100</span>
+            <div id="sel-sub" style="font-size:11px;color:#94a3b8;">Tocca un cerchio radar per leggere pioggia 7gg, quota e habitat.</div>
+            <div class="metrics-grid">
+              <div class="metric-box"><div class="metric-lbl">Quota / Exp</div><div class="metric-val" id="m-elev">--</div></div>
+              <div class="metric-box"><div class="metric-lbl">Pioggia 7gg</div><div class="metric-val" id="m-rain" style="color:#38bdf8;">--</div></div>
+              <div class="metric-box"><div class="metric-lbl">Temp / Suolo</div><div class="metric-val" id="m-temp" style="color:#fbbf24;">--</div></div>
             </div>
-            <div id="terrain-pills" style="margin-top:4px;"></div>
-            <div id="microclimate-breakdown" class="micro-box" style="display:none;"></div>
-            <div class="metric-sub" id="zone-habitat">--</div>
           </div>
 
+          <!-- LISTA FUNGAIE CONDIVISE -->
           <div class="card">
             <div class="card-title">
-              <span>Proiezione Crescita Prossimi 5 Giorni</span>
-              <span style="color:var(--green);">Pioggia & Minime</span>
+              <span>★ Fungaie & Funghi Condivisi (<span id="spots-count">0</span>)</span>
+              <button class="pill-btn" onclick="exportGPX()">⬇ .GPX</button>
             </div>
-            <div class="forecast-strip" id="forecast-5d"></div>
+            <div id="spots-list" style="font-size:12px;color:#94a3b8;">Nessun punto salvato. Tocca ↻ Sync per scaricare da Drive.</div>
           </div>
 
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-title">Suolo (0-7 cm)</div>
-              <div class="metric-big" id="soil-top">--%</div>
-              <div id="soil-top-status"></div>
+          <!-- IMPOSTAZIONI DRIVE NASCOSTE IN FONDO -->
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:11px;font-weight:700;">Sincronizzazione Google Drive</div>
+              <div id="drive-status-sub" style="font-size:10px;color:#94a3b8;">Non collegato</div>
             </div>
-            <div class="card">
-              <div class="card-title">Micelio (7-28 cm)</div>
-              <div class="metric-big" id="soil-deep">--%</div>
-              <div id="soil-deep-status"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Pioggia 10 Giorni (Utile vs Ruscellamento)</div>
-            <div class="metric-big" id="rain-total">-- mm</div>
-            <div class="metric-sub" id="rain-detail">Scaricamento dati pluviometrici...</div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-title">Vento Dominante</div>
-              <div class="metric-big" id="wind-val">-- km/h</div>
-              <div id="wind-status"></div>
-            </div>
-            <div class="card">
-              <div class="card-title">Secchezza Aria (VPD)</div>
-              <div class="metric-big" id="vpd-val">-- kPa</div>
-              <div id="vpd-status"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Finestra Termica Porcino</div>
-            <div class="metric-big" id="temp-val">-- °C</div>
-            <div class="metric-sub" id="temp-detail">--</div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Cartografia Forestale & Meteo Ufficiale</div>
-            <div class="links" id="external-links"></div>
+            <button class="pill-btn" onclick="openDriveModal()">⚙️ Configura URL</button>
           </div>
         </div>
-
-        <div class="card" id="ranking-card">
-          <div class="card-title">
-            <span id="ranking-title">Top Boschi (5 Regioni) Adesso</span>
-            <span style="color:var(--accent);">Tocca per zoom</span>
-          </div>
-          <div id="top-zones-list" class="metric-sub">Scansione in corso su 55 stazioni boschive...</div>
-        </div>
-
-        <div class="card" id="saved-pins-card" style="display:none;">
-          <div class="card-title">
-            <span id="saved-pins-title">Le Mie Fungaie & Funghi (0)</span>
-            <button type="button" id="btn-export-gpx" style="background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.45); color:#38bdf8; padding:2px 7px; border-radius:6px; font-size:0.69rem; font-weight:700; cursor:pointer;">Scarica .GPX</button>
-          </div>
-          <div id="saved-pins-list" class="metric-sub"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>Guida Esposizione Versanti (Zoom &ge; 11)</span>
-            <span style="color:var(--blue);">Legenda</span>
-          </div>
-          <div class="guide-list">
-            <div class="guide-item">
-              <span class="swatch" style="background:#06b6d4; margin-top:3px;"></span>
-              <div><b>NE (Mattino) & NO (Sera) — Azzurro:</b> <b>NE</b> prende il sole fresco dell'alba e va in ombra al pomeriggio (il più equilibrato); <b>NO</b> è ombroso al mattino con sole serale.</div>
-            </div>
-            <div class="guide-item">
-              <span class="swatch" style="background:#1d4ed8; margin-top:3px;"></span>
-              <div><b>Nord pieno (N — Ombra) — Blu:</b> Fresco e umido; prezioso in estate o con vento secco, troppo freddo in autunno inoltrato.</div>
-            </div>
-            <div class="guide-item">
-              <span class="swatch" style="background:#10b981; margin-top:3px;"></span>
-              <div><b>Est (E) & Ovest (O) — Verde acqua:</b> Versanti intermedi con sole metà giornata.</div>
-            </div>
-            <div class="guide-item">
-              <span class="swatch" style="background:#ea580c; margin-top:3px;"></span>
-              <div><b>SE / S / SO (Caldi) — Arancio:</b> Soleggiati e caldi; ottimi in autunno avanzato o dopo piogge fredde.</div>
-            </div>
-          </div>
-
-          <div class="card-title" style="margin-top:10px;">
-            <span>Fasce dei Boschi (Alpi & Appennino)</span>
-            <span style="color:var(--accent);">Boschi</span>
-          </div>
-          <div class="guide-list">
-            <div class="guide-item">
-              <span class="swatch" style="background:#16a34a; margin-top:3px;"></span>
-              <div><b>Peccete / Abetaie & Faggete (900–1.800 m):</b> Alta montagna (<i>B. edulis</i>, <i>B. pinophilus</i>).</div>
-            </div>
-            <div class="guide-item">
-              <span class="swatch" style="background:#d97706; margin-top:3px;"></span>
-              <div><b>Castagneti / Cerrete (400–900 m):</b> Fascia intermedia (<i>B. aestivalis</i>, <i>edulis</i>, <i>aereus</i>).</div>
-            </div>
-            <div class="guide-item">
-              <span class="swatch" style="background:#854d0e; margin-top:3px;"></span>
-              <div><b>Querceti Termofili / Leccete (150–400 m):</b> Fascia calda per <i>B. aereus</i> (Nero).</div>
-            </div>
-          </div>
-        </div>
-      </aside>
-    </main>
+      </div>
+    </div>
   </div>
 
-  <script>
-    window.addEventListener("DOMContentLoaded", function() {
-      const CORRECT_PIN = "1988";
-      let enteredPin = "";
-      let appInitialized = false;
-
-      const pinScreen = document.getElementById("pin-screen");
-      const appShell = document.getElementById("app-shell");
-      const dots = document.querySelectorAll("#pin-dots .pin-dot");
-      const pinMsg = document.getElementById("pin-msg");
-
-      function updateDots(isError) {
-        dots.forEach((dot, idx) => {
-          dot.classList.remove("filled", "error");
-          if (isError) dot.classList.add("error");
-          else if (idx < enteredPin.length) dot.classList.add("filled");
-        });
-      }
-
-      function unlockApp() {
-        sessionStorage.setItem("porcino_unlocked_1988", "1");
-        pinScreen.style.display = "none";
-        appShell.style.display = "flex";
-        if (!appInitialized) {
-          appInitialized = true;
-          initRadarApp();
-        }
-      }
-
-      if (sessionStorage.getItem("porcino_unlocked_1988") === "1") {
-        unlockApp();
-      }
-
-      document.querySelectorAll(".key-btn").forEach(btn => {
-        btn.addEventListener("click", function() {
-          const key = this.getAttribute("data-key");
-          pinMsg.textContent = "";
-          if (key === "C") { enteredPin = ""; updateDots(false); return; }
-          if (key === "B") { enteredPin = enteredPin.slice(0, -1); updateDots(false); return; }
-          if (enteredPin.length < 4) {
-            enteredPin += key;
-            updateDots(false);
-            if (enteredPin.length === 4) {
-              if (enteredPin === CORRECT_PIN) setTimeout(unlockApp, 140);
-              else {
-                updateDots(true);
-                pinMsg.textContent = "PIN errato. Riprova.";
-                setTimeout(() => { enteredPin = ""; updateDots(false); }, 600);
-              }
-            }
-          }
-        });
-      });
-
-      document.getElementById("btn-lock").addEventListener("click", function() {
-        sessionStorage.removeItem("porcino_unlocked_1988");
-        enteredPin = "";
-        updateDots(false);
-        appShell.style.display = "none";
-        pinScreen.style.display = "flex";
-      });
-
-      function showToast(text, isWarn) {
-        const t = document.getElementById("toast-msg");
-        t.textContent = text;
-        t.style.background = isWarn ? "rgba(245,158,11,0.96)" : "rgba(16,185,129,0.96)";
-        t.style.display = "block";
-        clearTimeout(t._timer);
-        t._timer = setTimeout(() => { t.style.display = "none"; }, 2800);
-      }
-
-      function initRadarApp() {
-        const BOSCHI_5_REGIONI = [
-          { reg: "LIG", name: "[LIG] Triora / Verdeggia (Alpi Liguri)", lat: 44.015, lon: 7.765, habitat: "Faggeta fresca d'alta quota" },
-          { reg: "LIG", name: "[LIG] Calizzano / Colle del Melogno", lat: 44.234, lon: 8.198, habitat: "Faggeta monumentale e castagneti" },
-          { reg: "LIG", name: "[LIG] Osiglia / Millesimo", lat: 44.295, lon: 8.205, habitat: "Castagneto da frutto e querceto" },
-          { reg: "LIG", name: "[LIG] Sassello / Monte Beigua", lat: 44.479, lon: 8.491, habitat: "Castagneto, querceto e faggeta del Beigua" },
-          { reg: "LIG", name: "[LIG] Tiglieto / Passo del Faiallo", lat: 44.465, lon: 8.635, habitat: "Faggeta esposta ai flussi umidi marini" },
-          { reg: "LIG", name: "[LIG] Piani di Praglia / Marcarolo", lat: 44.545, lon: 8.815, habitat: "Faggeta e querceto appenninico" },
-          { reg: "LIG", name: "[LIG] Torriglia / Passo della Scoffera", lat: 44.518, lon: 9.158, habitat: "Castagneto e faggeta Alta Val Trebbia" },
-          { reg: "LIG", name: "[LIG] Santo Stefano d'Aveto", lat: 44.548, lon: 9.451, habitat: "Faggeta pura d'alta quota" },
-          { reg: "LIG", name: "[LIG] Passo del Bocco / Mezzanego", lat: 44.415, lon: 9.435, habitat: "Faggeta del Bocco e castagneti" },
-          { reg: "LIG", name: "[LIG] Varese Ligure / Cento Croci", lat: 44.415, lon: 9.618, habitat: "Faggeta e cerreta Alta Val di Vara" },
-
-          { reg: "PIE", name: "[PIE] Ormea / Viozene (Alta Val Tanaro)", lat: 44.135, lon: 7.825, habitat: "Faggeta e abetaia delle Alpi Liguri" },
-          { reg: "PIE", name: "[PIE] Pamparato / Val Casotto", lat: 44.265, lon: 7.915, habitat: "Castagneti secolari e faggete del Monregalese" },
-          { reg: "PIE", name: "[PIE] Chiusa di Pesio / Certosa", lat: 44.245, lon: 7.675, habitat: "Faggeta e abetaia Parco Marguareis" },
-          { reg: "PIE", name: "[PIE] Bossolasco / Alta Langa", lat: 44.528, lon: 8.045, habitat: "Castagneti e roverelle dell'Alta Langa" },
-          { reg: "PIE", name: "[PIE] Cabella Ligure / Capanne Cosola", lat: 44.675, lon: 9.165, habitat: "Faggete e castagneti Alta Val Borbera" },
-          { reg: "PIE", name: "[PIE] Sampeyre / Val Varaita", lat: 44.578, lon: 7.185, habitat: "Faggete, abetaie e lariceti del Monviso" },
-          { reg: "PIE", name: "[PIE] Giaglione / Val di Susa", lat: 45.145, lon: 7.015, habitat: "Castagneti, faggete e abetaie Val Susa" },
-          { reg: "PIE", name: "[PIE] Balme / Valli di Lanzo", lat: 45.302, lon: 7.218, habitat: "Faggete e boschi misti Valli di Lanzo" },
-          { reg: "PIE", name: "[PIE] Bielmonte / Oasi Zegna (Biella)", lat: 45.668, lon: 8.085, habitat: "Faggeta e abetaia Prealpi Biellesi" },
-          { reg: "PIE", name: "[PIE] Alagna Valsesia / Riva Valdobbia", lat: 45.852, lon: 7.938, habitat: "Abetaie e lariceti ai piedi del Monte Rosa" },
-          { reg: "PIE", name: "[PIE] Santa Maria Maggiore / Val Vigezzo", lat: 46.135, lon: 8.465, habitat: "Faggete e abetaie Val d'Ossola" },
-
-          { reg: "EMR", name: "[EMR] Bobbio / Passo del Penice", lat: 44.785, lon: 9.335, habitat: "Faggeta e castagneto Alta Val Trebbia" },
-          { reg: "EMR", name: "[EMR] Ferriere / Selva di Ferriere", lat: 44.645, lon: 9.495, habitat: "Faggeta fresca e castagneti Val Nure" },
-          { reg: "EMR", name: "[EMR] Borgo Val di Taro (Valtaro)", lat: 44.488, lon: 9.765, habitat: "Castagneti secolari e faggete" },
-          { reg: "EMR", name: "[EMR] Corniglio / Lagdei (Val Parma)", lat: 44.415, lon: 10.015, habitat: "Faggeta e abetaia Parco Cento Laghi" },
-          { reg: "EMR", name: "[EMR] Passo del Cerreto / Collagna", lat: 44.312, lon: 10.225, habitat: "Faggeta appenninica crinale reggiano" },
-          { reg: "EMR", name: "[EMR] Ligonchio / Monte Cusna", lat: 44.315, lon: 10.345, habitat: "Faggeta e abetaia Alta Val Secchia" },
-          { reg: "EMR", name: "[EMR] Fiumalbo / Abetone Nord", lat: 44.165, lon: 10.645, habitat: "Abetaia e faggeta fresca del Frignano" },
-          { reg: "EMR", name: "[EMR] Fanano / Sestola (Monte Cimone)", lat: 44.205, lon: 10.745, habitat: "Faggeta e castagneti Appennino Modenese" },
-          { reg: "EMR", name: "[EMR] Lizzano / Corno alle Scale", lat: 44.135, lon: 10.855, habitat: "Faggeta e abetaia Appennino Bolognese" },
-          { reg: "EMR", name: "[EMR] Castiglione dei Pepoli / Brasimone", lat: 44.135, lon: 11.125, habitat: "Faggeta e castagneti Parco dei Laghi" },
-          { reg: "EMR", name: "[EMR] Campigna / Passo della Calla", lat: 43.875, lon: 11.735, habitat: "Faggeta monumentale Foreste Casentinesi" },
-
-          { reg: "TOS", name: "[TOS] Zeri / Passo dei Due Santi", lat: 44.355, lon: 9.765, habitat: "Faggeta e castagneti Alta Lunigiana" },
-          { reg: "TOS", name: "[TOS] Pontremoli / Valdantena", lat: 44.415, lon: 9.885, habitat: "Castagneti secolari e faggete della Cisa" },
-          { reg: "TOS", name: "[TOS] Fivizzano / Equi Terme (Apuane)", lat: 44.185, lon: 10.145, habitat: "Castagneti e faggete Alpi Apuane" },
-          { reg: "TOS", name: "[TOS] Camporgiano / Garfagnana", lat: 44.165, lon: 10.325, habitat: "Castagneti da frutto Alta Garfagnana" },
-          { reg: "TOS", name: "[TOS] Castelnuovo / Orecchiella", lat: 44.185, lon: 10.385, habitat: "Faggeta e abetaia Parco dell'Orecchiella" },
-          { reg: "TOS", name: "[TOS] Cutigliano / Abetone Sud", lat: 44.115, lon: 10.715, habitat: "Abetaia e faggeta Montagna Pistoiese" },
-          { reg: "TOS", name: "[TOS] Cantagallo / Acquerino", lat: 44.025, lon: 11.025, habitat: "Faggeta e castagneti Appennino Pratese" },
-          { reg: "TOS", name: "[TOS] Firenzuola / Passo della Futa", lat: 44.115, lon: 11.305, habitat: "Faggete e cerrete Alto Mugello" },
-          { reg: "TOS", name: "[TOS] Vallombrosa / Reggello", lat: 43.732, lon: 11.558, habitat: "Abetaia monumentale e faggeta Pratomagno" },
-          { reg: "TOS", name: "[TOS] Poppi / Camaldoli (Casentino)", lat: 43.795, lon: 11.815, habitat: "Abetaia e faggeta Foreste Casentinesi" },
-          { reg: "TOS", name: "[TOS] Abbadia San Salvatore / Amiata", lat: 42.888, lon: 11.635, habitat: "Faggeta pura e castagneti Monte Amiata" },
-
-          { reg: "TRE", name: "[TRE] Molina di Ledro / Val Concei", lat: 45.895, lon: 10.745, habitat: "Faggeta e pecceta delle Alpi di Ledro" },
-          { reg: "TRE", name: "[TRE] Pinzolo / Madonna di Campiglio", lat: 46.195, lon: 10.805, habitat: "Pecceta pura (abete rosso) Val Rendena" },
-          { reg: "TRE", name: "[TRE] Malé / Val di Rabbi (Val di Sole)", lat: 46.385, lon: 10.855, habitat: "Pecceta e lariceto Parco dello Stelvio" },
-          { reg: "TRE", name: "[TRE] Fondo / Passo Palade (Val di Non)", lat: 46.465, lon: 11.125, habitat: "Pecceta e abetaia dell'Alta Val di Non" },
-          { reg: "TRE", name: "[TRE] Lavarone / Passo Vezzena", lat: 45.955, lon: 11.315, habitat: "Pecceta e abetaia degli Altipiani Cimbri" },
-          { reg: "TRE", name: "[TRE] Levico Terme / Vetriolo (Valsugana)", lat: 46.035, lon: 11.305, habitat: "Castagneti bassi e peccete del Lagorai" },
-          { reg: "TRE", name: "[TRE] Cavalese / Passo Lavazè (Fiemme)", lat: 46.345, lon: 11.485, habitat: "Pecceta monumentale della Val di Fiemme" },
-          { reg: "TRE", name: "[TRE] Predazzo / Paneveggio (Foresta dei Violini)", lat: 46.305, lon: 11.745, habitat: "Pecceta pura d'abete rosso Parco Paneveggio" },
-          { reg: "TRE", name: "[TRE] Moena / Passo San Pellegrino (Fassa)", lat: 46.375, lon: 11.725, habitat: "Pecceta e lariceto della Val di Fassa" },
-          { reg: "TRE", name: "[TRE] San Martino di Castrozza / Primiero", lat: 46.245, lon: 11.815, habitat: "Pecceta e abetaia ai piedi delle Pale" },
-          { reg: "TRE", name: "[TRE] Nova Ponente / Monte San Pietro (BZ)", lat: 46.415, lon: 11.415, habitat: "Pecceta e lariceto della Val d'Ega" },
-          { reg: "TRE", name: "[TRE] Dobbiaco / Val Pusteria (BZ)", lat: 46.715, lon: 12.225, habitat: "Pecceta alpina dell'Alta Val Pusteria" }
-        ];
-
-        const REGION_VIEWS = {
-          ALL: { center: [44.85, 10.25], zoom: 7 },
-          LIG: { center: [44.32, 8.75], zoom: 9 },
-          PIE: { center: [45.05, 7.85], zoom: 8 },
-          EMR: { center: [44.35, 10.55], zoom: 8 },
-          TOS: { center: [43.75, 11.05], zoom: 8 },
-          TRE: { center: [46.22, 11.35], zoom: 9 }
-        };
-
-        const map = L.map("map", { zoomControl: false }).setView(REGION_VIEWS.ALL.center, REGION_VIEWS.ALL.zoom);
-        L.control.zoom({ position: "topright" }).addTo(map);
-
-        const topoLayer = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
-          maxZoom: 18, maxNativeZoom: 17, attribution: "© OpenTopoMap"
-        }).addTo(map);
-
-        const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19, attribution: "© OpenStreetMap"
-        });
-
-        const satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-          maxZoom: 18, attribution: "© Esri"
-        });
-
-        const ForestBeltLayer = L.GridLayer.extend({
-          createTile: function(coords, done) {
-            const tile = document.createElement("canvas");
-            const size = this.getTileSize();
-            tile.width = size.x; tile.height = size.y;
-            const ctx = tile.getContext("2d");
-
-            const img = new Image();
-            img.crossOrigin = "Anonymous";
-            img.onload = function() {
-              const off = document.createElement("canvas");
-              off.width = size.x; off.height = size.y;
-              const offCtx = off.getContext("2d");
-              offCtx.drawImage(img, 0, 0);
-              try {
-                const src = offCtx.getImageData(0, 0, size.x, size.y).data;
-                const dst = ctx.createImageData(size.x, size.y);
-                const d = dst.data;
-                for (let i = 0; i < src.length; i += 4) {
-                  const elev = (src[i] * 256 + src[i + 1] + src[i + 2] / 256) - 32768;
-                  if (elev >= 900 && elev <= 1800) {
-                    d[i] = 22; d[i + 1] = 163; d[i + 2] = 74; d[i + 3] = 125;
-                  } else if (elev >= 400 && elev < 900) {
-                    d[i] = 217; d[i + 1] = 119; d[i + 2] = 6; d[i + 3] = 115;
-                  } else if (elev >= 150 && elev < 400) {
-                    d[i] = 133; d[i + 1] = 77; d[i + 2] = 14; d[i + 3] = 105;
-                  } else {
-                    d[i + 3] = 0;
-                  }
-                }
-                ctx.putImageData(dst, 0, 0);
-              } catch (e) {}
-              done(null, tile);
-            };
-            img.onerror = function() { done(null, tile); };
-            img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${coords.z}/${coords.x}/${coords.y}.png`;
-            return tile;
-          }
-        });
-        const forestLayer = new ForestBeltLayer({ maxZoom: 18, maxNativeZoom: 14 });
-
-        const AspectGridLayer = L.GridLayer.extend({
-          createTile: function(coords, done) {
-            const tile = document.createElement("canvas");
-            const size = this.getTileSize();
-            tile.width = size.x; tile.height = size.y;
-            const ctx = tile.getContext("2d");
-            if (coords.z < 11) { done(null, tile); return tile; }
-
-            const img = new Image();
-            img.crossOrigin = "Anonymous";
-            img.onload = function() {
-              const off = document.createElement("canvas");
-              off.width = size.x; off.height = size.y;
-              const offCtx = off.getContext("2d");
-              offCtx.drawImage(img, 0, 0);
-              try {
-                const src = offCtx.getImageData(0, 0, size.x, size.y).data;
-                const dst = ctx.createImageData(size.x, size.y);
-                const d = dst.data;
-                function getElev(x, y) {
-                  const cx = Math.max(0, Math.min(size.x - 1, x));
-                  const cy = Math.max(0, Math.min(size.y - 1, y));
-                  const idx = (cy * size.x + cx) * 4;
-                  return (src[idx] * 256 + src[idx + 1] + src[idx + 2] / 256) - 32768;
-                }
-                for (let y = 0; y < size.y; y++) {
-                  for (let x = 0; x < size.x; x++) {
-                    const dzdx = (getElev(x + 1, y) - getElev(x - 1, y)) / 2;
-                    const dzdy = (getElev(x, y + 1) - getElev(x, y - 1)) / 2;
-                    const slope = Math.hypot(dzdx, dzdy);
-                    const outIdx = (y * size.x + x) * 4;
-                    if (slope < 0.15) { d[outIdx + 3] = 0; continue; }
-                    let deg = Math.atan2(dzdx, dzdy) * (180 / Math.PI);
-                    if (deg < 0) deg += 360;
-                    if (deg >= 337.5 || deg < 22.5) {
-                      d[outIdx] = 29; d[outIdx + 1] = 78; d[outIdx + 2] = 216; d[outIdx + 3] = 140;
-                    } else if ((deg >= 22.5 && deg < 67.5) || (deg >= 292.5 && deg < 337.5)) {
-                      d[outIdx] = 6; d[outIdx + 1] = 182; d[outIdx + 2] = 212; d[outIdx + 3] = 125;
-                    } else if ((deg >= 67.5 && deg < 112.5) || (deg >= 247.5 && deg < 292.5)) {
-                      d[outIdx] = 16; d[outIdx + 1] = 185; d[outIdx + 2] = 129; d[outIdx + 3] = 105;
-                    } else {
-                      d[outIdx] = 234; d[outIdx + 1] = 88; d[outIdx + 2] = 12; d[outIdx + 3] = 135;
-                    }
-                  }
-                }
-                ctx.putImageData(dst, 0, 0);
-              } catch (e) {}
-              done(null, tile);
-            };
-            img.onerror = function() { done(null, tile); };
-            img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${coords.z}/${coords.x}/${coords.y}.png`;
-            return tile;
-          }
-        });
-        const aspectLayer = new AspectGridLayer({ maxZoom: 18, maxNativeZoom: 14 });
-
-        const trailsLayer = L.tileLayer("https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png", {
-          maxZoom: 18, opacity: 0.85
-        });
-
-        const forestRoadsLayer = L.layerGroup();
-        let forestRoadsOn = false;
-        let lastRoadsBounds = "";
-
-        async function updateForestRoads() {
-          if (!forestRoadsOn) return;
-          const badge = document.getElementById("scan-status");
-          if (map.getZoom() < 13) {
-            forestRoadsLayer.clearLayers();
-            badge.textContent = "Zoom >=13 per mulattiere";
-            return;
-          }
-          const b = map.getBounds();
-          const bboxKey = `${b.getSouth().toFixed(2)},${b.getWest().toFixed(2)},${b.getNorth().toFixed(2)},${b.getEast().toFixed(2)}`;
-          if (bboxKey === lastRoadsBounds) return;
-          lastRoadsBounds = bboxKey;
-
-          badge.textContent = "Carico mulattiere...";
-          const query = `[out:json][timeout:15];(way["highway"~"^(track|path|bridleway|footway)$"](${b.getSouth().toFixed(4)},${b.getWest().toFixed(4)},${b.getNorth().toFixed(4)},${b.getEast().toFixed(4)}););out geom;`;
-          try {
-            const res = await fetch("https://overpass-api.de/api/interpreter", {
-              method: "POST", body: "data=" + encodeURIComponent(query)
-            });
-            const data = await res.json();
-            forestRoadsLayer.clearLayers();
-            (data.elements || []).forEach(function(el) {
-              if (!el.geometry || el.geometry.length < 2) return;
-              const latlngs = el.geometry.map(pt => [pt.lat, pt.lon]);
-              const hw = (el.tags && el.tags.highway) || "path";
-              const name = (el.tags && el.tags.name) ? el.tags.name : (hw === "track" ? "Strada forestale" : "Mulattiera");
-              const isTrack = hw === "track";
-              L.polyline(latlngs, {
-                color: isTrack ? "#d97706" : "#ec4899",
-                weight: isTrack ? 3 : 2.5,
-                dashArray: isTrack ? "6, 5" : null,
-                opacity: 0.9
-              }).bindTooltip(name, { sticky: true }).addTo(forestRoadsLayer);
-            });
-            badge.textContent = "Mulattiere attive";
-          } catch (err) {
-            badge.textContent = "Rete occupata";
-          }
-        }
-
-        L.control.layers({
-          "Topografica": topoLayer,
-          "Stradale": osmLayer,
-          "Satellite": satLayer
-        }, null, { position: "topright" }).addTo(map);
-
-        const radarLayer = L.layerGroup().addTo(map);
-        const mySpotsLayer = L.layerGroup().addTo(map);
-        const carLayer = L.layerGroup().addTo(map);
-        const inatLayer = L.layerGroup().addTo(map);
-        const renderedInatIds = new Set();
-        let inatDebounceTimer = null;
-        let activeMarker = null;
-        let gpsMarker = null;
-        let lastGpsCoords = null;
-        let deviceHeading = 0;
-        let gpxLayer = null;
-        let radarOn = true;
-        let mySpotsOn = true;
-        let forestsOn = false;
-        let aspectOn = false;
-        let inatOn = true;
-        let trailsOn = false;
-        let allEvaluated = [];
-        let currentAlerts = [];
-
-        function getDriveUrl() {
-          return localStorage.getItem("porcino_drive_webhook_url") || "";
-        }
-
-        function updateDriveButtonState() {
-          const btn = document.getElementById("btn-drive-cfg");
-          const queue = JSON.parse(localStorage.getItem("porcino_drive_queue") || "[]");
-          if (getDriveUrl()) {
-            btn.classList.add("btn-drive-ok");
-            btn.textContent = queue.length > 0 ? `Drive (${queue.length})` : "Drive: OK";
-          } else {
-            btn.classList.remove("btn-drive-ok");
-            btn.textContent = "Drive";
-          }
-        }
-
-        const driveModal = document.getElementById("drive-modal");
-        document.getElementById("btn-drive-cfg").addEventListener("click", function() {
-          document.getElementById("drive-webhook-input").value = getDriveUrl();
-          const queue = JSON.parse(localStorage.getItem("porcino_drive_queue") || "[]");
-          document.getElementById("drive-sync-status").textContent =
-            getDriveUrl()
-              ? `Collegato a rcaviglia88@gmail.com • Elementi in coda offline: ${queue.length}`
-              : "Non ancora collegato: incolla l'URL /exec dello script.";
-          driveModal.style.display = "flex";
-        });
-        document.getElementById("btn-close-drive").addEventListener("click", () => { driveModal.style.display = "none"; });
-
-        document.getElementById("btn-save-drive-url").addEventListener("click", function() {
-          const val = document.getElementById("drive-webhook-input").value.trim();
-          if (val && !val.startsWith("https://script.google.com/")) {
-            alert("Inserisci un URL valido di Google Apps Script (https://script.google.com/...)");
-            return;
-          }
-          if (val) localStorage.setItem("porcino_drive_webhook_url", val);
-          else localStorage.removeItem("porcino_drive_webhook_url");
-          updateDriveButtonState();
-          driveModal.style.display = "none";
-          showToast(val ? "Collegato a Google Drive!" : "Collegamento rimosso");
-          flushDriveSyncQueue();
-        });
-
-        document.getElementById("btn-sync-now").addEventListener("click", () => flushDriveSyncQueue(true));
-
-        async function flushDriveSyncQueue(manualFeedback) {
-          const url = getDriveUrl();
-          if (!url) return;
-          const queue = JSON.parse(localStorage.getItem("porcino_drive_queue") || "[]");
-          if (queue.length === 0) {
-            if (manualFeedback) showToast("Tutto già sincronizzato su Drive");
-            return;
-          }
-
-          const allPoints = JSON.parse(localStorage.getItem("porcino_permanent_spots") || "[]");
-          const remaining = [];
-
-          for (const pt of queue) {
-            const outingPoints = allPoints.filter(x => x.dateStr === pt.dateStr && x.locationName === pt.locationName);
-            try {
-              await fetch(url, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({
-                  action: "SAVE_POINT",
-                  point: pt,
-                  outingPoints: outingPoints,
-                  allPoints: allPoints
-                })
-              });
-            } catch (e) {
-              remaining.push(pt);
-            }
-          }
-
-          localStorage.setItem("porcino_drive_queue", JSON.stringify(remaining));
-          updateDriveButtonState();
-          if (manualFeedback && remaining.length === 0) {
-            showToast("Cartella uscita sincronizzata su Drive!");
-          }
-        }
-
-        const sidebar = document.getElementById("sidebar");
-        document.getElementById("btn-drawer-min").addEventListener("click", function(e) {
-          e.stopPropagation();
-          sidebar.classList.remove("expanded");
-          sidebar.classList.toggle("minimized");
-        });
-        document.getElementById("btn-drawer-max").addEventListener("click", function(e) {
-          e.stopPropagation();
-          sidebar.classList.remove("minimized");
-          sidebar.classList.toggle("expanded");
-        });
-        document.getElementById("drawer-bar").addEventListener("click", function() {
-          if (sidebar.classList.contains("minimized")) sidebar.classList.remove("minimized");
-          else sidebar.classList.toggle("expanded");
-        });
-
-        const growthModal = document.getElementById("growth-modal");
-        document.getElementById("btn-close-modal").addEventListener("click", () => { growthModal.style.display = "none"; });
-        document.getElementById("btn-modal-ok").addEventListener("click", () => { growthModal.style.display = "none"; });
-        document.getElementById("btn-open-alerts").addEventListener("click", function() {
-          if (currentAlerts.length > 0) growthModal.style.display = "flex";
-          else showToast("Nessun bosco sopra soglia ora", true);
-        });
-
-        function buildAlertEmailContent(alertsList) {
-          const lines = [
-            "PorcinoRadar Pro — Allerta Previsione Crescita",
-            `Data rilevamento: ${new Date().toLocaleDateString("it-IT")} ${new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}`,
-            ""
-          ];
-          alertsList.slice(0, 10).forEach(item => {
-            const deltaTxt = item.scoreDelta >= 5 ? ` (+${item.scoreDelta} pt rispetto all'ultimo check!)` : "";
-            lines.push(`• ${item.name}`);
-            lines.push(`  Indice: ${item.forecastScore}/100${deltaTxt} | Stato: ${item.growthStage}`);
-            lines.push(`  Suolo profondo: ${item.smDeep}% | Pioggia utile 10gg: ${item.absorbed.toFixed(0)} mm | Prev. 5gg: ${item.futureRain5d.toFixed(0)} mm`);
-            lines.push(`  Mappa: https://www.google.com/maps?q=${item.lat},${item.lon}`);
-            lines.push("");
-          });
-          return lines.join("\n");
-        }
-
-        async function sendAlertEmailToGmail(alertsList, isAuto) {
-          const url = getDriveUrl();
-          const subject = `PorcinoRadar Alert: ${alertsList.length} boschi in buttata (Max ${alertsList[0].forecastScore}/100)`;
-          const body = buildAlertEmailContent(alertsList);
-
-          if (url) {
-            try {
-              await fetch(url, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ action: "SEND_ALERT_EMAIL", subject, body })
-              });
-              if (!isAuto) showToast("Report inviato a rcaviglia88@gmail.com!");
-              return;
-            } catch (e) {}
-          }
-
-          if (!isAuto) {
-            window.location.href = `mailto:rcaviglia88@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-          }
-        }
-
-        document.getElementById("btn-modal-mail").addEventListener("click", function() {
-          if (currentAlerts.length > 0) sendAlertEmailToGmail(currentAlerts, false);
-        });
-
-        function evaluateAndShowGrowthPopup(autoOpen) {
-          const threshold = parseInt(document.getElementById("threshold-select").value, 10) || 75;
-          const regFilter = document.getElementById("region-jump").value;
-
-          currentAlerts = allEvaluated.filter(item => {
-            const matchReg = (regFilter === "ALL" || item.reg === regFilter);
-            return matchReg && (item.forecastScore >= threshold || item.scoreDelta >= 8);
-          });
-
-          const bellBtn = document.getElementById("btn-open-alerts");
-          if (currentAlerts.length > 0) {
-            bellBtn.textContent = `Alert (${currentAlerts.length})`;
-            bellBtn.classList.remove("idle");
-          } else {
-            bellBtn.textContent = "Alert (0)";
-            bellBtn.classList.add("idle");
-            return;
-          }
-
-          const listEl = document.getElementById("modal-zones-list");
-          listEl.innerHTML = "";
-          document.getElementById("modal-title-text").textContent =
-            `${currentAlerts.length} ${currentAlerts.length === 1 ? "bosco in" : "boschi in"} previsione di crescita!`;
-
-          currentAlerts.slice(0, 8).forEach(item => {
-            const deltaBadge = item.scoreDelta >= 5
-              ? `<span style="color:#fbbf24; font-weight:800;"> (+${item.scoreDelta} pt!)</span>`
-              : "";
-            const card = document.createElement("div");
-            card.className = "alert-zone-card";
-            card.innerHTML = `
-              <div>
-                <div style="font-weight:800; font-size:0.84rem; color:#f8fafc;">${item.name}${deltaBadge}</div>
-                <div style="font-size:0.74rem; color:#10b981; font-weight:700; margin-top:2px;">${item.growthStage}</div>
-                <div style="font-size:0.71rem; color:#94a3b8;">Suolo ${item.smDeep}% • Pioggia utile ${item.absorbed.toFixed(0)} mm</div>
-              </div>
-              <span class="score-badge" style="background:#10b98125; color:#10b981; border:1px solid #10b98160;">
-                ${item.forecastScore}/100
-              </span>
-            `;
-            card.addEventListener("click", function() {
-              growthModal.style.display = "none";
-              map.flyTo([item.lat, item.lon], 13);
-              selectPoint(item.lat, item.lon, item.name, item.habitat);
-            });
-            listEl.appendChild(card);
-          });
-
-          if (autoOpen) {
-            growthModal.style.display = "flex";
-
-            const topAlerts80 = currentAlerts.filter(x => x.forecastScore >= 80);
-            if (topAlerts80.length > 0 && getDriveUrl()) {
-              const lastMailInfo = JSON.parse(localStorage.getItem("porcino_last_auto_mail") || "{}");
-              const bestNow = topAlerts80[0];
-              const prevBestScore = lastMailInfo.bestScore || 0;
-              const hoursSinceLast = lastMailInfo.ts ? (Date.now() - lastMailInfo.ts) / 3600000 : 999;
-
-              if (hoursSinceLast >= 18 && (bestNow.forecastScore - prevBestScore >= 5 || bestNow.scoreDelta >= 6)) {
-                localStorage.setItem("porcino_last_auto_mail", JSON.stringify({
-                  ts: Date.now(), bestScore: bestNow.forecastScore, zone: bestNow.name
-                }));
-                sendAlertEmailToGmail(topAlerts80, true);
-              }
-            }
-          }
-        }
-
-        document.getElementById("threshold-select").addEventListener("change", () => evaluateAndShowGrowthPopup(true));
-
-        function calcDistanceMeters(lat1, lon1, lat2, lon2) {
-          const R = 6371000;
-          const dLat = (lat2 - lat1) * Math.PI / 180;
-          const dLon = (lon2 - lon1) * Math.PI / 180;
-          const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
-          return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-        }
-
-        function calcBearing(lat1, lon1, lat2, lon2) {
-          const y = Math.sin((lon2 - lon1) * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180);
-          const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180) -
-                    Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos((lon2 - lon1) * Math.PI / 180);
-          return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-        }
-
-        function updateCarUI() {
-          const carData = JSON.parse(localStorage.getItem("porcino_parked_car") || "null");
-          const btnSaveCar = document.getElementById("btn-save-car");
-          const badge = document.getElementById("car-compass-badge");
-          carLayer.clearLayers();
-
-          if (!carData) {
-            btnSaveCar.style.display = "flex";
-            badge.style.display = "none";
-            return;
-          }
-
-          btnSaveCar.style.display = "none";
-          badge.style.display = "flex";
-
-          L.circleMarker([carData.lat, carData.lon], {
-            radius: 8, color: "#fff", weight: 2.5, fillColor: "#0284c7", fillOpacity: 1
-          }).bindPopup(`<b>Auto Parcheggiata</b><br>Ore ${carData.time}`).addTo(carLayer);
-
-          if (lastGpsCoords) {
-            const dist = calcDistanceMeters(lastGpsCoords[0], lastGpsCoords[1], carData.lat, carData.lon);
-            const bearing = calcBearing(lastGpsCoords[0], lastGpsCoords[1], carData.lat, carData.lon);
-            const relAngle = (bearing - deviceHeading + 360) % 360;
-            document.getElementById("car-dist-label").textContent = dist >= 1000 ? `Auto ${(dist / 1000).toFixed(2)} km` : `Auto ${dist} m`;
-            document.getElementById("car-arrow").style.transform = `rotate(${relAngle}deg)`;
-          } else {
-            document.getElementById("car-dist-label").textContent = `Auto (${carData.time})`;
-          }
-        }
-
-        window.addEventListener("deviceorientation", function(e) {
-          const heading = e.webkitCompassHeading || (e.alpha ? (360 - e.alpha) : null);
-          if (heading !== null && !isNaN(heading)) {
-            deviceHeading = heading;
-            updateCarUI();
-          }
-        });
-
-        document.getElementById("car-compass-badge").addEventListener("click", function(e) {
-          if (e.target.id === "btn-clear-car") return;
-          const carData = JSON.parse(localStorage.getItem("porcino_parked_car") || "null");
-          if (carData) map.flyTo([carData.lat, carData.lon], 16);
-        });
-
-        document.getElementById("btn-clear-car").addEventListener("click", function(e) {
-          e.stopPropagation();
-          localStorage.removeItem("porcino_parked_car");
-          updateCarUI();
-          showToast("Parcheggio chiuso");
-        });
-
-        document.getElementById("btn-save-car").addEventListener("click", function() {
-          if (!navigator.geolocation) { alert("GPS non disponibile."); return; }
-          const btn = this;
-          btn.textContent = "GPS...";
-          navigator.geolocation.getCurrentPosition(function(pos) {
-            btn.textContent = "Salva Auto";
-            const lat = pos.coords.latitude;
-            const lon = pos.coords.longitude;
-            lastGpsCoords = [lat, lon];
-            const now = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-            localStorage.setItem("porcino_parked_car", JSON.stringify({ lat, lon, time: now }));
-            updateCarUI();
-            map.flyTo([lat, lon], 15);
-            showToast("Auto salvata! Tasto nascosto fino a fine giro");
-          }, function() {
-            btn.textContent = "Salva Auto";
-            alert("Attiva il GPS sul telefono per salvare l'auto.");
-          }, { enableHighAccuracy: true, timeout: 10000 });
-        });
-
-        function getNearestLocationName(lat, lon) {
-          let best = BOSCHI_5_REGIONI[0];
-          let minD = Infinity;
-          BOSCHI_5_REGIONI.forEach(b => {
-            const d = calcDistanceMeters(lat, lon, b.lat, b.lon);
-            if (d < minD) { minD = d; best = b; }
-          });
-          const cleanName = best.name.replace(/^\[(LIG|PIE|EMR|TOS|TRE)\]\s*/, "").split("(")[0].trim();
-          return minD <= 25000 ? cleanName : `Bosco_${lat.toFixed(2)}_${lon.toFixed(2)}`;
-        }
-
-        function renderPermanentSpots() {
-          const spots = JSON.parse(localStorage.getItem("porcino_permanent_spots") || "[]");
-          mySpotsLayer.clearLayers();
-          const card = document.getElementById("saved-pins-card");
-          const list = document.getElementById("saved-pins-list");
-          document.getElementById("saved-pins-title").textContent = `Le Mie Fungaie & Funghi (${spots.length})`;
-
-          if (spots.length === 0) {
-            card.style.display = "none";
-            return;
-          }
-          card.style.display = "block";
-          list.innerHTML = "";
-
-          spots.forEach((p, idx) => {
-            const isFungaia = p.type === "FUNGAIA";
-            const fillColor = isFungaia ? "#10b981" : "#f59e0b";
-            const borderColor = isFungaia ? "#fbbf24" : "#ffffff";
-
-            L.circleMarker([p.lat, p.lon], {
-              radius: isFungaia ? 8 : 6,
-              color: borderColor,
-              weight: isFungaia ? 2.5 : 1.5,
-              fillColor: fillColor,
-              fillOpacity: 0.95
-            })
-            .bindPopup(`<b>${isFungaia ? "★ FUNGAIA" : "Fungo"}: ${p.locationName}</b><br>${p.dateStr} ${p.timeStr}<br>Quota: ${p.elev || "?"}m • ${p.aspect || ""}${p.note ? "<br><i>" + p.note + "</i>" : ""}`)
-            .addTo(mySpotsLayer);
-
-            let distText = "";
-            if (lastGpsCoords) {
-              const m = calcDistanceMeters(lastGpsCoords[0], lastGpsCoords[1], p.lat, p.lon);
-              distText = m >= 1000 ? ` • a ${(m / 1000).toFixed(2)} km` : ` • a ${m} m`;
-            }
-
-            const row = document.createElement("div");
-            row.className = "ranking-item";
-            row.innerHTML = `
-              <div>
-                <div style="font-weight:800; color:${isFungaia ? "#34d399" : "#fbbf24"}; font-size:0.81rem;">
-                  ${isFungaia ? "★ Fungaia" : "Fungo"} — ${p.locationName}${distText}
-                </div>
-                <div style="font-size:0.70rem; color:#94a3b8;">
-                  ${p.dateStr} ${p.timeStr} • Quota ${p.elev || "?"}m ${p.aspect || ""} ${p.note ? "• " + p.note : ""}
-                </div>
-              </div>
-              <button type="button" data-idx="${idx}" title="Elimina" style="background:none; border:none; color:#ef4444; font-weight:700; font-size:0.75rem; cursor:pointer;">✕</button>
-            `;
-            row.addEventListener("click", function(e) {
-              if (e.target.tagName === "BUTTON") {
-                if (confirm("Eliminare questo punto dalla mappa?")) {
-                  spots.splice(idx, 1);
-                  localStorage.setItem("porcino_permanent_spots", JSON.stringify(spots));
-                  renderPermanentSpots();
-                }
-                return;
-              }
-              map.flyTo([p.lat, p.lon], 16);
-            });
-            list.appendChild(row);
-          });
-        }
-
-        async function saveQuickSpot(type) {
-          if (!navigator.geolocation) { alert("GPS non disponibile."); return; }
-          const isFungaia = type === "FUNGAIA";
-          showToast(isFungaia ? "Salvataggio Fungaia GPS..." : "Salvataggio Fungo GPS...");
-
-          navigator.geolocation.getCurrentPosition(async function(pos) {
-            const lat = parseFloat(pos.coords.latitude.toFixed(6));
-            const lon = parseFloat(pos.coords.longitude.toFixed(6));
-            lastGpsCoords = [lat, lon];
-            updateCarUI();
-
-            const nowObj = new Date();
-            const dateStr = nowObj.toISOString().slice(0, 10);
-            const timeStr = nowObj.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-            const locationName = getNearestLocationName(lat, lon);
-
-            let elev = "", aspect = "";
-            try {
-              const t = await fetchLocalTerrainData(lat, lon);
-              if (t) { elev = t.elev; aspect = t.aspectName; }
-            } catch (e) {}
-
-            const pointObj = {
-              id: Date.now(),
-              type: type,
-              typeLabel: isFungaia ? "Fungaia" : "Fungo",
-              label: `${isFungaia ? "FUNGAIA" : "Fungo"} - ${locationName} (${dateStr})`,
-              locationName,
-              lat, lon,
-              dateStr, timeStr,
-              elev, aspect,
-              note: ""
-            };
-
-            const spots = JSON.parse(localStorage.getItem("porcino_permanent_spots") || "[]");
-            spots.unshift(pointObj);
-            localStorage.setItem("porcino_permanent_spots", JSON.stringify(spots));
-            renderPermanentSpots();
-            map.flyTo([lat, lon], 16);
-
-            const queue = JSON.parse(localStorage.getItem("porcino_drive_queue") || "[]");
-            queue.push(pointObj);
-            localStorage.setItem("porcino_drive_queue", JSON.stringify(queue));
-            updateDriveButtonState();
-            flushDriveSyncQueue(false);
-
-            showToast(isFungaia ? `★ Fungaia salvata (${locationName})` : `Fungo salvato (${locationName})`);
-          }, function() {
-            alert("Attiva il GPS sul telefono per salvare il punto.");
-          }, { enableHighAccuracy: true, timeout: 10000 });
-        }
-
-        document.getElementById("btn-save-fungo").addEventListener("click", () => saveQuickSpot("FUNGO"));
-        document.getElementById("btn-save-fungaia").addEventListener("click", () => saveQuickSpot("FUNGAIA"));
-
-        document.getElementById("btn-my-spots").addEventListener("click", function() {
-          mySpotsOn = !mySpotsOn;
-          if (mySpotsOn) { mySpotsLayer.addTo(map); this.textContent = "Miei Punti: ON"; this.classList.add("btn-active"); }
-          else { map.removeLayer(mySpotsLayer); this.textContent = "Miei Punti: OFF"; this.classList.remove("btn-active"); }
-        });
-
-        document.getElementById("btn-export-gpx").addEventListener("click", function() {
-          const spots = JSON.parse(localStorage.getItem("porcino_permanent_spots") || "[]");
-          if (spots.length === 0) return;
-          let gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="PorcinoRadar Pro" xmlns="http://www.topografix.com/GPX/1/1">\n`;
-          spots.forEach(pt => {
-            gpx += `  <wpt lat="${pt.lat}" lon="${pt.lon}">\n    <name>${pt.label}</name>\n    <desc>${pt.typeLabel} | ${pt.dateStr} ${pt.timeStr} | Quota ${pt.elev || "?"}m ${pt.aspect || ""}</desc>\n  </wpt>\n`;
-          });
-          gpx += `</gpx>`;
-          const blob = new Blob([gpx], { type: "application/gpx+xml" });
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = `PorcinoRadar_Fungaie_${new Date().toISOString().slice(0, 10)}.gpx`;
-          a.click();
-        });
-
-        document.getElementById("btn-gps").addEventListener("click", function() {
-          if (!navigator.geolocation) { alert("GPS non disponibile."); return; }
-          const btn = this;
-          btn.textContent = "GPS...";
-          navigator.geolocation.getCurrentPosition(function(pos) {
-            btn.textContent = "Mia Posizione";
-            const lat = pos.coords.latitude;
-            const lon = pos.coords.longitude;
-            lastGpsCoords = [lat, lon];
-            updateCarUI();
-            renderPermanentSpots();
-            if (gpsMarker) map.removeLayer(gpsMarker);
-            gpsMarker = L.circleMarker([lat, lon], {
-              radius: 8, color: "#fff", weight: 2.5, fillColor: "#a855f7", fillOpacity: 1
-            }).addTo(map).bindPopup("<b>La tua posizione attuale</b>");
-            map.flyTo([lat, lon], 14);
-            selectPoint(lat, lon, "Posizione GPS Attuale", null);
-          }, function() {
-            btn.textContent = "Mia Posizione";
-            alert("Attiva i permessi di posizione sul telefono.");
-          }, { enableHighAccuracy: true, timeout: 10000 });
-        });
-
-        map.on("moveend", function() {
-          if (forestRoadsOn) updateForestRoads();
-          if (inatOn) {
-            clearTimeout(inatDebounceTimer);
-            inatDebounceTimer = setTimeout(() => loadInaturalistForCurrentView(false), 400);
-          }
-        });
-
-        map.on("click", function(e) {
-          selectPoint(e.latlng.lat, e.latlng.lng, "Punto Libero sul Versante", null);
-        });
-
-        document.getElementById("region-jump").addEventListener("change", function() {
-          const reg = this.value;
-          const view = REGION_VIEWS[reg] || REGION_VIEWS.ALL;
-          map.flyTo(view.center, view.zoom);
-          renderTopRanking(reg);
-          evaluateAndShowGrowthPopup(false);
-        });
-
-        document.getElementById("btn-radar").addEventListener("click", function() {
-          radarOn = !radarOn;
-          if (radarOn) { radarLayer.addTo(map); this.textContent = "Radar: ON"; this.classList.add("btn-active"); }
-          else { map.removeLayer(radarLayer); this.textContent = "Radar: OFF"; this.classList.remove("btn-active"); }
-        });
-
-        document.getElementById("btn-forests").addEventListener("click", function() {
-          forestsOn = !forestsOn;
-          if (forestsOn) { forestLayer.addTo(map); this.textContent = "Boschi: ON"; this.classList.add("btn-active"); }
-          else { map.removeLayer(forestLayer); this.textContent = "Boschi: OFF"; this.classList.remove("btn-active"); }
-        });
-
-        document.getElementById("btn-aspect").addEventListener("click", function() {
-          aspectOn = !aspectOn;
-          if (aspectOn) {
-            aspectLayer.addTo(map); this.textContent = "Esposizione: ON"; this.classList.add("btn-active");
-            if (map.getZoom() < 11) map.setZoom(11);
-          } else { map.removeLayer(aspectLayer); this.textContent = "Esposizione: OFF"; this.classList.remove("btn-active"); }
-        });
-
-        document.getElementById("btn-trails").addEventListener("click", function() {
-          trailsOn = !trailsOn;
-          if (trailsOn) { trailsLayer.addTo(map); this.textContent = "Sentieri CAI/SAT: ON"; this.classList.add("btn-active"); }
-          else { map.removeLayer(trailsLayer); this.textContent = "Sentieri CAI/SAT: OFF"; this.classList.remove("btn-active"); }
-        });
-
-        document.getElementById("btn-forest-roads").addEventListener("click", function() {
-          forestRoadsOn = !forestRoadsOn;
-          const leg = document.getElementById("legend-forest-roads");
-          if (forestRoadsOn) {
-            forestRoadsLayer.addTo(map); leg.style.display = "block";
-            this.textContent = "Mulattiere: ON"; this.classList.add("btn-active");
-            if (map.getZoom() < 13) map.setZoom(13);
-            else { lastRoadsBounds = ""; updateForestRoads(); }
-          } else {
-            map.removeLayer(forestRoadsLayer); leg.style.display = "none";
-            this.textContent = "Mulattiere: OFF"; this.classList.remove("btn-active");
-          }
-        });
-
-        document.getElementById("btn-inat").addEventListener("click", function() {
-          inatOn = !inatOn;
-          const leg = document.getElementById("legend-inat");
-          if (inatOn) {
-            inatLayer.addTo(map); leg.style.display = "flex";
-            this.textContent = "iNaturalist: ON"; this.classList.add("btn-active");
-            loadInaturalistForCurrentView(false);
-          } else {
-            map.removeLayer(inatLayer); leg.style.display = "none";
-            this.textContent = "iNaturalist: OFF"; this.classList.remove("btn-active");
-          }
-        });
-
-        document.getElementById("month-select").addEventListener("change", () => loadInaturalistForCurrentView(true));
-
-        document.getElementById("gpx-input").addEventListener("change", function(event) {
-          const file = event.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function(e) {
-            const xml = new DOMParser().parseFromString(e.target.result, "text/xml");
-            const pts = Array.from(xml.querySelectorAll("trkpt, rtept")).map(pt => [
-              parseFloat(pt.getAttribute("lat")), parseFloat(pt.getAttribute("lon"))
-            ]);
-            if (pts.length > 0) {
-              if (gpxLayer) map.removeLayer(gpxLayer);
-              gpxLayer = L.polyline(pts, { color: "#a855f7", weight: 4 }).addTo(map);
-              map.fitBounds(gpxLayer.getBounds());
-            } else {
-              alert("Nessuna traccia valida trovata nel file GPX.");
-            }
-          };
-          reader.readAsText(file);
-        });
-
-        function computeIntegratedMushroomScore(params) {
-          const { smTop, smDeep, absorbedRain, wSpeed, wDir, vpd, tMin, tMax, terrain } = params;
-          let score = 0;
-          const notes = [];
-
-          if (smDeep >= 26) score += 20;
-          else if (smDeep >= 18) score += 12;
-          else score += 3;
-
-          if (smTop >= 24) score += 15;
-          else if (smTop >= 15) score += 9;
-          else score += 2;
-
-          if (absorbedRain >= 25 && absorbedRain <= 90) score += 22;
-          else if (absorbedRain >= 12) score += 14;
-          else if (absorbedRain > 90) score += 16;
-          else score += 2;
-
-          const isDryNorthWind = (wDir >= 295 || wDir <= 60) && wSpeed >= 15;
-          if (isDryNorthWind) score -= 8;
-          else if (wDir >= 105 && wDir <= 215) score += 10;
-          else score += 6;
-
-          if (vpd <= 0.85) score += 8;
-          else if (vpd <= 1.3) score += 4;
-
-          if (tMin >= 8 && tMax <= 26) score += 13;
-          else if (tMin >= 5 && tMax <= 29) score += 7;
-          else score += 1;
-
-          if (terrain) {
-            const { elev, aspectName, slopeDeg } = terrain;
-            const isHot = tMax >= 24;
-            const isCool = tMin < 11 || tMax <= 18;
-            let microDelta = 0;
-
-            if (slopeDeg < 2) {
-              microDelta += 6;
-              notes.push("Conca/Falsopiano (+6): trattiene bene l'umidità");
-            } else if (aspectName === "NORD-EST") {
-              microDelta += 10;
-              notes.push("Versante NE (+10): esposizione del mattino ideale ed equilibrata");
-            } else if (aspectName === "NORD") {
-              if (isHot) { microDelta += 11; notes.push("Versante N (+11): ombra fresca preziosa con queste temperature"); }
-              else if (isCool) { microDelta -= 9; notes.push("Versante N (-9): troppo freddo/ombroso con clima fresco"); }
-              else { microDelta += 4; notes.push("Versante N (+4): mantiene buona umidità"); }
-            } else if (aspectName === "NORD-OVEST") {
-              if (isHot) { microDelta += 6; notes.push("Versante NO (+6): fresco al mattino"); }
-              else if (isCool) { microDelta -= 4; notes.push("Versante NO (-4): poco soleggiamento utile"); }
-              else { microDelta += 5; notes.push("Versante NO (+5): buono in fase intermedia"); }
-            } else if (aspectName.includes("SUD")) {
-              if (isHot) { microDelta -= 12; notes.push("Versante " + aspectName + " (-12): troppo caldo/secco, rischi disseccamento"); }
-              else if (isCool) { microDelta += 11; notes.push("Versante " + aspectName + " (+11): soleggiamento ottimo per scaldare il micelio"); }
-              else { microDelta += 3; notes.push("Versante " + aspectName + " (+3): buon tepore"); }
-            } else {
-              microDelta += 5;
-              notes.push("Versante " + aspectName + " (+5): esposizione intermedia");
-            }
-
-            if (isDryNorthWind && slopeDeg >= 3) {
-              if (aspectName.includes("NORD")) { microDelta -= 7; notes.push("Esposto a vento da Nord (-7): vento secco sul pendio"); }
-              else if (aspectName.includes("SUD")) { microDelta += 6; notes.push("Riparato dal vento da Nord (+6): sottovento al crinale"); }
-            }
-
-            if (elev >= 900 && elev <= 1800) {
-              if (isHot) { microDelta += 6; notes.push("Pecceta/Faggeta " + elev + "m (+6): fascia ideale con il caldo"); }
-              else if (tMin < 7) { microDelta -= 8; notes.push("Quota " + elev + "m (-8): troppo freddo in alta fascia"); }
-            } else if (elev >= 400 && elev < 900) {
-              microDelta += 5;
-              notes.push("Castagneto/Cerreta " + elev + "m (+5): fascia produttiva");
-            } else if (elev >= 150 && elev < 400) {
-              if (isHot) { microDelta -= 7; notes.push("Fascia collinare " + elev + "m (-7): caldo eccessivo"); }
-              else if (isCool && tMin >= 8) { microDelta += 6; notes.push("Querceto termofilo " + elev + "m (+6): ideale con clima fresco"); }
-            }
-
-            score += microDelta;
-          } else {
-            score += 6;
-          }
-
-          return { score: Math.max(0, Math.min(100, Math.round(score))), notes };
-        }
-
-        function getColorByScore(score) {
-          if (score >= 70) return "#10b981";
-          if (score >= 45) return "#f59e0b";
-          return "#ef4444";
-        }
-
-        function classifyForestByElevation(elev) {
-          if (elev >= 1800) return "Lariceto rado / Pascolo alpino (" + elev + " m)";
-          if (elev >= 900) return "Fascia Pecceta (Abete rosso) / Faggeta montana (" + elev + " m) — ideale per B. edulis e B. pinophilus";
-          if (elev >= 400) return "Fascia Castagneto e Cerreta (" + elev + " m) — ideale per B. aestivalis, B. edulis e B. aereus";
-          if (elev >= 150) return "Bosco misto termofilo / Querceto e Lecceta (" + elev + " m) — ideale per B. aereus";
-          return "Fascia di pianura / Fondovalle (" + elev + " m)";
-        }
-
-        function renderTopRanking(regFilter) {
-          const topList = document.getElementById("top-zones-list");
-          const titleEl = document.getElementById("ranking-title");
-          const labels = {
-            ALL: "Top Boschi (5 Regioni) Adesso",
-            LIG: "Top Boschi Liguria Adesso",
-            PIE: "Top Boschi Piemonte Adesso",
-            EMR: "Top Boschi Emilia-Romagna Adesso",
-            TOS: "Top Boschi Toscana Adesso",
-            TRE: "Top Boschi Trentino-AA Adesso"
-          };
-          titleEl.textContent = labels[regFilter] || labels.ALL;
-
-          const subset = (regFilter === "ALL") ? allEvaluated : allEvaluated.filter(item => item.reg === regFilter);
-          if (subset.length === 0) return;
-
-          topList.innerHTML = "";
-          subset.slice(0, 6).forEach(function(item) {
-            const row = document.createElement("div");
-            row.className = "ranking-item";
-            row.innerHTML = `
-              <div>
-                <div style="font-weight:700; color:#f8fafc; font-size:0.83rem;">${item.name}</div>
-                <div style="font-size:0.72rem; color:#94a3b8;">${item.growthStage} • Suolo ${item.smDeep}%</div>
-              </div>
-              <span class="score-badge" style="background:${item.color}25; color:${item.color}; border:1px solid ${item.color}60;">
-                ${item.forecastScore}/100
-              </span>
-            `;
-            row.addEventListener("click", function() {
-              map.flyTo([item.lat, item.lon], 13);
-              selectPoint(item.lat, item.lon, item.name, item.habitat);
-            });
-            topList.appendChild(row);
-          });
-        }
-
-        async function scanAll5RegionsWoods() {
-          const badge = document.getElementById("scan-status");
-          const topList = document.getElementById("top-zones-list");
-          badge.textContent = "Analisi crescita...";
-
-          const prevScoresMap = JSON.parse(localStorage.getItem("porcino_prev_scores_map") || "{}");
-          const nextScoresMap = {};
-
-          const lats = BOSCHI_5_REGIONI.map(b => b.lat).join(",");
-          const lons = BOSCHI_5_REGIONI.map(b => b.lon).join(",");
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,wind_speed_10m,wind_direction_10m,vapour_pressure_deficit,soil_moisture_0_to_7cm,soil_moisture_7_to_28cm&hourly=precipitation&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&past_days=10&forecast_days=5&timezone=Europe%2FRome`;
-
-          try {
-            const res = await fetch(url);
-            const raw = await res.json();
-            const results = Array.isArray(raw) ? raw : [raw];
-            allEvaluated = [];
-            radarLayer.clearLayers();
-
-            results.forEach(function(data, i) {
-              const bosco = BOSCHI_5_REGIONI[i];
-              if (!bosco || !data || !data.current) return;
-
-              const cur = data.current;
-              const smTop = Math.round((cur.soil_moisture_0_to_7cm || 0) * 100);
-              const smDeep = Math.round((cur.soil_moisture_7_to_28cm || 0) * 100);
-
-              const hourly = (data.hourly && data.hourly.precipitation) || [];
-              let absorbedPast = 0;
-              hourly.slice(0, 240).forEach(mm => {
-                if (mm > 0) absorbedPast += Math.min(mm, 8);
-              });
-
-              const dailyRain = (data.daily && data.daily.precipitation_sum) || [];
-              const futureRain5d = dailyRain.slice(-5).reduce((a, b) => a + (b || 0), 0);
-
-              const mins = (data.daily && data.daily.temperature_2m_min) || [10];
-              const maxs = (data.daily && data.daily.temperature_2m_max) || [18];
-              const tMin = Math.min(...mins.slice(-6, -4));
-              const tMax = Math.max(...maxs.slice(-6, -4));
-              const futureMinAvg = mins.slice(-5).reduce((a, b) => a + (b || 10), 0) / 5;
-
-              const { score } = computeIntegratedMushroomScore({
-                smTop, smDeep, absorbedRain: absorbedPast,
-                wSpeed: cur.wind_speed_10m || 0, wDir: cur.wind_direction_10m || 0,
-                vpd: cur.vapour_pressure_deficit || 0, tMin, tMax, terrain: null
-              });
-
-              let forecastScore = score;
-              let growthStage = "Micelio in attesa";
-              if (absorbedPast >= 22 && smDeep >= 24 && futureMinAvg >= 8.5) {
-                forecastScore = Math.min(100, score + 6);
-                growthStage = "Buttata in atto (giorni 1–5)";
-              } else if ((absorbedPast >= 15 || futureRain5d >= 20) && futureMinAvg >= 8.5) {
-                forecastScore = Math.min(100, score + 8);
-                growthStage = "Innesco attivo: crescita tra 6–10 gg";
-              } else if (futureMinAvg < 7.5) {
-                growthStage = "Blocco termico (minime < 8°C)";
-              }
-
-              const prevScore = prevScoresMap[bosco.name] !== undefined ? prevScoresMap[bosco.name] : forecastScore;
-              const scoreDelta = forecastScore - prevScore;
-              nextScoresMap[bosco.name] = forecastScore;
-
-              const color = getColorByScore(forecastScore);
-              allEvaluated.push({
-                ...bosco, score, forecastScore, scoreDelta, growthStage, color, smDeep, absorbed: absorbedPast, futureRain5d
-              });
-
-              const circle = L.circleMarker([bosco.lat, bosco.lon], {
-                radius: 9, color: "#ffffff", weight: 2, fillColor: color, fillOpacity: 0.9
-              }).addTo(radarLayer);
-
-              circle.bindTooltip(`<b>${bosco.name}</b> • ${forecastScore}/100 (${growthStage})`, { direction: "top" });
-              circle.on("click", function(e) {
-                L.DomEvent.stopPropagation(e);
-                selectPoint(bosco.lat, bosco.lon, bosco.name, bosco.habitat);
-              });
-            });
-
-            localStorage.setItem("porcino_prev_scores_map", JSON.stringify(nextScoresMap));
-            allEvaluated.sort((a, b) => b.forecastScore - a.forecastScore);
-            renderTopRanking(document.getElementById("region-jump").value);
-            badge.textContent = `Radar Live (${allEvaluated.length} aree)`;
-
-            evaluateAndShowGrowthPopup(true);
-          } catch (err) {
-            badge.textContent = "Radar parziale";
-            topList.textContent = "Tocca un punto qualsiasi sulla mappa per scaricare i dati diretti.";
-          }
-        }
-
-        async function fetchLocalTerrainData(lat, lon) {
-          const d = 0.0008;
-          const pts = [[lat, lon], [lat + d, lon], [lat - d, lon], [lat, lon + d], [lat, lon - d]];
-          const lats = pts.map(p => p[0].toFixed(5)).join(",");
-          const lons = pts.map(p => p[1].toFixed(5)).join(",");
-          try {
-            const res = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lons}`);
-            const data = await res.json();
-            const e = data.elevation || [];
-            if (e.length < 5) return null;
-
-            const elev = Math.round(e[0]);
-            const dzdy = (e[1] - e[2]) / 170;
-            const dzdx = (e[3] - e[4]) / 130;
-            const slopeDeg = Math.round(Math.atan(Math.hypot(dzdx, dzdy)) * (180 / Math.PI));
-
-            let aspectDeg = Math.atan2(-dzdx, -dzdy) * (180 / Math.PI);
-            if (aspectDeg < 0) aspectDeg += 360;
-
-            const dirs = ["NORD", "NORD-EST", "EST", "SUD-EST", "SUD", "SUD-OVEST", "OVEST", "NORD-OVEST"];
-            const aspectName = slopeDeg < 2 ? "PIANEGGIANTE / CONCA" : dirs[Math.round(aspectDeg / 45) % 8];
-
-            return { elev, aspectName, slopeDeg };
-          } catch (err) { return null; }
-        }
-
-        async function selectPoint(lat, lon, title, habitat) {
-          sidebar.classList.remove("minimized");
-          sidebar.scrollTo({ top: 0, behavior: "smooth" });
-
-          if (activeMarker) map.removeLayer(activeMarker);
-          activeMarker = L.marker([lat, lon]).addTo(map)
-            .bindPopup(`<b>${title}</b><br>Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)}`)
-            .openPopup();
-
-          document.getElementById("telemetry-panel").style.display = "flex";
-          document.getElementById("coords-label").textContent = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
-          document.getElementById("zone-name").textContent = title;
-          document.getElementById("zone-habitat").textContent = habitat || "Analisi fascia forestale in corso...";
-          document.getElementById("terrain-pills").innerHTML = `<span class="pill pill-warn">Incrocio quota, esposizione e meteo...</span>`;
-          document.getElementById("microclimate-breakdown").style.display = "none";
-          document.getElementById("rain-total").textContent = "Aggiornamento...";
-          document.getElementById("forecast-5d").innerHTML = "";
-
-          const qEnc = encodeURIComponent(title.replace(/^\[(LIG|PIE|EMR|TOS|TRE)\]\s*/, ""));
-          document.getElementById("external-links").innerHTML = `
-            <a href="https://srvcarto.regione.liguria.it/geoviewer2/pages/apps/geoportale/index.html" target="_blank" rel="noopener">Boschi Liguria</a>
-            <a href="https://www.geoportale.piemonte.it/visregpigo/" target="_blank" rel="noopener">Boschi Piemonte</a>
-            <a href="https://geoportale.regione.emilia-romagna.it/catalogo/dati-cartografici/pianificazione-e-catasto/uso-del-suolo/carta-forestale-regionale" target="_blank" rel="noopener">Boschi Emilia-R.</a>
-            <a href="https://www502.regione.toscana.it/geoscopio/cartoteca.html" target="_blank" rel="noopener">Boschi Toscana</a>
-            <a href="https://forestefauna.provincia.tn.it/" target="_blank" rel="noopener">Foreste Trentino</a>
-            <a href="https://www.meteotrentino.it/" target="_blank" rel="noopener">Meteotrentino</a>
-            <a href="https://it.wikiloc.com/percorsi/escursionismo/italia?q=${qEnc}" target="_blank" rel="noopener">Wikiloc</a>
-          `;
-
-          const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,vapour_pressure_deficit,soil_moisture_0_to_7cm,soil_moisture_7_to_28cm&hourly=precipitation&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&past_days=10&forecast_days=5&timezone=Europe%2FRome`;
-
-          try {
-            const [terrain, weatherRes] = await Promise.all([fetchLocalTerrainData(lat, lon), fetch(weatherUrl)]);
-            const data = await weatherRes.json();
-            const cur = data.current;
-
-            if (terrain) {
-              let pillClass = "pill-ok";
-              let note = "Soleggiamento intermedio";
-              if (terrain.slopeDeg < 2) { pillClass = "pill-ok"; note = "Conca/Falsopiano: trattiene umidità"; }
-              else if (terrain.aspectName === "NORD-EST") { pillClass = "pill-blue"; note = "Versante del mattino: equilibrio ideale"; }
-              else if (terrain.aspectName === "NORD-OVEST") { pillClass = "pill-blue"; note = "Versante della sera: fresco al mattino"; }
-              else if (terrain.aspectName === "NORD") { pillClass = "pill-blue"; note = "Versante d'ombra: freddo/umido"; }
-              else if (terrain.aspectName.includes("SUD")) { pillClass = "pill-warn"; note = "Versante caldo"; }
-
-              document.getElementById("terrain-pills").innerHTML = `
-                <span class="pill ${pillClass}">Quota ${terrain.elev} m • Versante ${terrain.aspectName} (${note}, pend. ${terrain.slopeDeg}°)</span>
-              `;
-              if (!habitat) document.getElementById("zone-habitat").textContent = classifyForestByElevation(terrain.elev);
-            }
-
-            const fStrip = document.getElementById("forecast-5d");
-            const times = (data.daily && data.daily.time) || [];
-            const dMin = (data.daily && data.daily.temperature_2m_min) || [];
-            const dMax = (data.daily && data.daily.temperature_2m_max) || [];
-            const dRain = (data.daily && data.daily.precipitation_sum) || [];
-            const startIdx = Math.max(0, times.length - 5);
-
-            for (let k = startIdx; k < times.length; k++) {
-              const dt = new Date(times[k] + "T12:00:00");
-              const dayName = dt.toLocaleDateString("it-IT", { weekday: "short", day: "numeric" });
-              const rMm = (dRain[k] || 0).toFixed(0);
-              const minC = Math.round(dMin[k] || 0);
-              const maxC = Math.round(dMax[k] || 0);
-              const okTemp = minC >= 8 && maxC <= 26;
-              fStrip.innerHTML += `
-                <div class="f-day">
-                  <div style="font-weight:700; color:#cbd5e1; text-transform:capitalize;">${dayName}</div>
-                  <div style="color:${rMm > 2 ? '#38bdf8' : '#64748b'}; font-weight:700; margin:2px 0;">${rMm} mm</div>
-                  <div style="color:${okTemp ? '#10b981' : '#f59e0b'};">${minC}°/${maxC}°</div>
-                </div>
-              `;
-            }
-
-            const smTop = Math.round((cur.soil_moisture_0_to_7cm || 0) * 100);
-            const smDeep = Math.round((cur.soil_moisture_7_to_28cm || 0) * 100);
-            document.getElementById("soil-top").textContent = `${smTop}%`;
-            document.getElementById("soil-deep").textContent = `${smDeep}%`;
-
-            document.getElementById("soil-top-status").innerHTML = smTop >= 25
-              ? `<span class="pill pill-ok">Lettiera umida</span>`
-              : smTop >= 16 ? `<span class="pill pill-warn">In asciugatura</span>`
-              : `<span class="pill pill-bad">Lettiera secca</span>`;
-
-            document.getElementById("soil-deep-status").innerHTML = smDeep >= 26
-              ? `<span class="pill pill-ok">Riserva idrica ottima</span>`
-              : smDeep >= 18 ? `<span class="pill pill-warn">Umidità discreta</span>`
-              : `<span class="pill pill-bad">Terreno arido</span>`;
-
-            const hourlyRain = ((data.hourly && data.hourly.precipitation) || []).slice(0, 240);
-            let absorbed = 0, runoff = 0;
-            hourlyRain.forEach(mm => {
-              if (mm > 0) {
-                if (mm <= 8) absorbed += mm;
-                else { absorbed += 8; runoff += (mm - 8); }
-              }
-            });
-            const totalRain = absorbed + runoff;
-            document.getElementById("rain-total").textContent = `${totalRain.toFixed(1)} mm totali`;
-            document.getElementById("rain-detail").textContent =
-              `Assorbita utile: ${absorbed.toFixed(1)} mm • Ruscellamento: ${runoff.toFixed(1)} mm`;
-
-            const wSpeed = Math.round(cur.wind_speed_10m || 0);
-            const wDir = cur.wind_direction_10m || 0;
-            const dirs = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
-            const dirText = dirs[Math.round(wDir / 45) % 8];
-            document.getElementById("wind-val").textContent = `${wSpeed} km/h (${dirText})`;
-
-            const isDryNorthWind = (wDir >= 295 || wDir <= 60) && wSpeed >= 15;
-            const isScirocco = (wDir >= 105 && wDir <= 215);
-            document.getElementById("wind-status").innerHTML = isDryNorthWind
-              ? `<span class="pill pill-bad">Nord / Foehn: asciuga</span>`
-              : isScirocco ? `<span class="pill pill-ok">Flusso meridionale umido</span>`
-              : `<span class="pill pill-warn">Ventilazione neutra</span>`;
-
-            const vpd = (cur.vapour_pressure_deficit || 0).toFixed(2);
-            document.getElementById("vpd-val").textContent = `${vpd} kPa`;
-            document.getElementById("vpd-status").innerHTML = vpd <= 0.8
-              ? `<span class="pill pill-ok">Aria umida</span>`
-              : vpd <= 1.3 ? `<span class="pill pill-warn">Evaporazione media</span>`
-              : `<span class="pill pill-bad">Aria secca</span>`;
-
-            const tNow = (cur.temperature_2m || 0).toFixed(1);
-            const tMin = Math.min(...dMin.slice(-6, -4)).toFixed(1);
-            const tMax = Math.max(...dMax.slice(-6, -4)).toFixed(1);
-            document.getElementById("temp-val").textContent = `${tNow} °C (${tMin}° / ${tMax}°)`;
-            document.getElementById("temp-detail").textContent = (parseFloat(tMin) >= 8 && parseFloat(tMax) <= 26)
-              ? "Finestra termica attiva: temperature favorevoli al Porcino."
-              : parseFloat(tMin) < 8 ? "Sotto soglia termica (< 8°C notturni): micelio a riposo."
-              : "Caldo elevato (> 26°C): preferire peccete/faggete fresche o versanti a Nord.";
-
-            const integrated = computeIntegratedMushroomScore({
-              smTop, smDeep, absorbedRain: absorbed, wSpeed, wDir,
-              vpd: parseFloat(vpd), tMin: parseFloat(tMin), tMax: parseFloat(tMax), terrain
-            });
-
-            const color = getColorByScore(integrated.score);
-            const badge = document.getElementById("point-score-badge");
-            badge.textContent = `${integrated.score}/100`;
-            badge.style.background = `${color}25`;
-            badge.style.color = color;
-            badge.style.border = `1px solid ${color}60`;
-
-            if (integrated.notes.length > 0) {
-              const box = document.getElementById("microclimate-breakdown");
-              box.style.display = "block";
-              box.innerHTML = `<b>Incrocio Microclima Pendio:</b> ` + integrated.notes.join(" • ");
-            }
-          } catch (err) {
-            document.getElementById("rain-detail").textContent = "Errore nel recupero dati meteo.";
-          }
-        }
-
-        function addInatObservations(results) {
-          (results || []).forEach(function(obs) {
-            if (!obs || renderedInatIds.has(obs.id)) return;
-            if (obs.geojson && obs.geojson.coordinates) {
-              renderedInatIds.add(obs.id);
-              const lon = obs.geojson.coordinates[0];
-              const lat = obs.geojson.coordinates[1];
-              const species = obs.taxon ? (obs.taxon.preferred_common_name || obs.taxon.name) : "Boletus sp.";
-              const date = obs.observed_on || "Data n/d";
-              const img = obs.photos && obs.photos[0] ? `<br><img src="${obs.photos[0].url}" style="width:120px;border-radius:6px;margin-top:6px;">` : "";
-              L.circleMarker([lat, lon], {
-                radius: 5, color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.85, weight: 1
-              })
-              .bindPopup(`<b>Storico iNaturalist: ${species}</b><br>Data: ${date}${img}`)
-              .addTo(inatLayer);
-            }
-          });
-          const label = document.getElementById("inat-count-label");
-          if (label) label.textContent = `Azzurro: iNaturalist (${renderedInatIds.size})`;
-        }
-
-        async function loadInaturalistForCurrentView(resetAll) {
-          if (!inatOn) return;
-          if (resetAll) {
-            inatLayer.clearLayers();
-            renderedInatIds.clear();
-          }
-
-          const month = document.getElementById("month-select").value;
-          const monthParam = month ? `&month=${month}` : "";
-          const zoom = map.getZoom();
-
-          if (zoom >= 9) {
-            const b = map.getBounds();
-            const bboxParams = `&nelat=${b.getNorth().toFixed(4)}&nelng=${b.getEast().toFixed(4)}&swlat=${b.getSouth().toFixed(4)}&swlng=${b.getWest().toFixed(4)}`;
-            const url = `https://api.inaturalist.org/v1/observations?taxon_id=48701&quality_grade=research,needs_id&per_page=200${bboxParams}${monthParam}`;
-            try {
-              const res = await fetch(url);
-              const data = await res.json();
-              addInatObservations(data.results);
-            } catch (e) {}
-          }
-
-          if (resetAll || renderedInatIds.size === 0) {
-            const regionPlaceIds = [10256, 6890, 6881, 6896, 6897];
-            const requests = regionPlaceIds.map(pid => {
-              const url = `https://api.inaturalist.org/v1/observations?taxon_id=48701&place_id=${pid}&quality_grade=research,needs_id&per_page=200${monthParam}`;
-              return fetch(url).then(r => r.json()).catch(() => ({ results: [] }));
-            });
-            const responses = await Promise.all(requests);
-            responses.forEach(data => addInatObservations(data.results));
-          }
-        }
-
-        setTimeout(function() {
-          map.invalidateSize();
-          updateDriveButtonState();
-          updateCarUI();
-          renderPermanentSpots();
-          flushDriveSyncQueue(false);
-          scanAll5RegionsWoods();
-          loadInaturalistForCurrentView(true);
-        }, 200);
-      }
+  <!-- MODALE DRIVE -->
+  <div id="drive-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-size:15px;font-weight:800;">☁️ Collegamento Google Drive</h3>
+      <p style="font-size:12px;color:#94a3b8;margin-top:6px;">Incolla l'URL <b>/exec</b> della Web App Google Apps Script. Una volta salvato, il tasto sparisce dalla barra in alto.</p>
+      <input id="drive-url-input" class="input-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="pill-btn" onclick="closeDriveModal()">Chiudi</button>
+        <button class="pill-btn live" onclick="saveDriveUrl()">Salva & Sincronizza</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+<script>
+  // REGISTRAZIONE SERVICE WORKER PER APP ANDROID
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // PIN 1988
+  let currentPin = "";
+  const CORRECT_PIN = "1988";
+  function pressPin(n) {
+    if (currentPin.length >= 4) return;
+    currentPin += n;
+    updatePinDots();
+    if (currentPin.length === 4) setTimeout(checkPin, 120);
+  }
+  function clearPin() { currentPin = ""; updatePinDots(); }
+  function updatePinDots(err = false) {
+    document.querySelectorAll('.pin-dot').forEach((d, i) => {
+      d.className = 'pin-dot' + (err ? ' error' : (i < currentPin.length ? ' filled' : ''));
     });
-  </script>
+  }
+  function checkPin() {
+    if (currentPin === CORRECT_PIN) {
+      document.getElementById('lock-screen').classList.add('hidden');
+      setTimeout(() => { map.invalidateSize(); syncFromDrive(false); }, 250);
+    } else {
+      updatePinDots(true);
+      setTimeout(() => { currentPin = ""; updatePinDots(); }, 500);
+    }
+  }
+  function lockApp() {
+    currentPin = ""; updatePinDots();
+    document.getElementById('lock-screen').classList.remove('hidden');
+  }
+
+  // DATABASE BOSCHI (Liguria, Piemonte, Lombardia, Emilia, Toscana)
+  const SPOTS_RADAR = [
+    { name: "Piani di Praglia / Marcarolo", reg: "Liguria", lat: 44.515, lng: 8.812, elev: 820, aspect: "N-NO", forest: "Faggio / Castagno", score: 78, rain7d: 34, temp: 16 },
+    { name: "Sassello / Foresta Deiva", reg: "Liguria", lat: 44.478, lng: 8.491, elev: 650, aspect: "N", forest: "Faggio / Abete", score: 85, rain7d: 42, temp: 15 },
+    { name: "Monte Beigua / Pratorotondo", reg: "Liguria", lat: 44.433, lng: 8.567, elev: 1100, aspect: "NO", forest: "Faggio", score: 81, rain7d: 39, temp: 13 },
+    { name: "Passo del Faiallo / Reixa", reg: "Liguria", lat: 44.455, lng: 8.636, elev: 1044, aspect: "N", forest: "Faggio", score: 79, rain7d: 36, temp: 14 },
+    { name: "Tigullio / Passo del Bocco", reg: "Liguria", lat: 44.415, lng: 9.442, elev: 956, aspect: "N-NE", forest: "Faggio", score: 88, rain7d: 48, temp: 14 },
+    { name: "Santo Stefano d'Aveto / Penna", reg: "Liguria", lat: 44.548, lng: 9.451, elev: 1250, aspect: "NO", forest: "Faggio / Abete", score: 91, rain7d: 52, temp: 12 },
+    { name: "Torriglia / Passo Scoffera", reg: "Liguria", lat: 44.518, lng: 9.158, elev: 780, aspect: "N", forest: "Castagno / Faggio", score: 76, rain7d: 31, temp: 16 },
+    { name: "Calizzano / Colle del Melogno", reg: "Liguria", lat: 44.234, lng: 8.196, elev: 1028, aspect: "N", forest: "Faggio", score: 89, rain7d: 45, temp: 13 },
+    { name: "Bardineto / Bric Agnellino", reg: "Liguria", lat: 44.192, lng: 8.129, elev: 950, aspect: "NO", forest: "Faggio / Castagno", score: 86, rain7d: 41, temp: 14 },
+    { name: "Colle di Nava / Ormea", reg: "Piemonte", lat: 44.101, lng: 7.868, elev: 940, aspect: "N", forest: "Castagno / Faggio", score: 84, rain7d: 38, temp: 14 },
+    { name: "Garessio / Colle San Bernardo", reg: "Piemonte", lat: 44.184, lng: 8.015, elev: 960, aspect: "NO", forest: "Faggio", score: 83, rain7d: 37, temp: 14 },
+    { name: "Val Casotto / Pamparato", reg: "Piemonte", lat: 44.265, lng: 7.912, elev: 1050, aspect: "N", forest: "Castagno / Faggio", score: 82, rain7d: 35, temp: 13 },
+    { name: "Capanne di Cosola / Val Borbera", reg: "Piemonte", lat: 44.661, lng: 9.188, elev: 1150, aspect: "N-NO", forest: "Faggio", score: 87, rain7d: 44, temp: 13 },
+    { name: "Ponzone / Bric Berton", reg: "Piemonte", lat: 44.552, lng: 8.461, elev: 770, aspect: "N", forest: "Castagno / Rovere", score: 80, rain7d: 33, temp: 16 },
+    { name: "Varzi / Passo del Brallo", reg: "Lombardia", lat: 44.736, lng: 9.279, elev: 950, aspect: "N", forest: "Faggio", score: 85, rain7d: 41, temp: 14 },
+    { name: "Santa Margherita Staffora / Penice", reg: "Lombardia", lat: 44.785, lng: 9.318, elev: 1140, aspect: "NO", forest: "Faggio / Pino", score: 83, rain7d: 39, temp: 13 },
+    { name: "Borgotaro / Passo Cento Croci", reg: "Emilia", lat: 44.432, lng: 9.615, elev: 1055, aspect: "N-NO", forest: "Faggio / Castagno", score: 94, rain7d: 56, temp: 14 },
+    { name: "Albareto / Monte Gottero", reg: "Emilia", lat: 44.382, lng: 9.668, elev: 1200, aspect: "N", forest: "Faggio", score: 92, rain7d: 53, temp: 13 },
+    { name: "Bardi / Passo del Pelizzone", reg: "Emilia", lat: 44.618, lng: 9.685, elev: 1029, aspect: "NO", forest: "Faggio / Cerreta", score: 86, rain7d: 43, temp: 14 },
+    { name: "Pontremoli / Passo della Cisa", reg: "Toscana", lat: 44.468, lng: 9.926, elev: 1041, aspect: "N-NO", forest: "Faggio / Castagno", score: 90, rain7d: 49, temp: 14 },
+    { name: "Zeri / Passo dei Due Santi", reg: "Toscana", lat: 44.365, lng: 9.752, elev: 1150, aspect: "N", forest: "Faggio", score: 91, rain7d: 51, temp: 13 },
+    { name: "Garfagnana / Passo delle Radici", reg: "Toscana", lat: 44.205, lng: 10.485, elev: 1350, aspect: "NO", forest: "Faggio / Abete", score: 89, rain7d: 47, temp: 12 }
+  ];
+
+  // MAPPA LEAFLET
+  const map = L.map('map', { zoomControl: false }).setView([44.48, 9.05], 9);
+  const darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18 }).addTo(map);
+  const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 });
+  let isSat = false;
+  function toggleLayer() {
+    isSat = !isSat;
+    if (isSat) { map.removeLayer(darkLayer); satLayer.addTo(map); }
+    else { map.removeLayer(satLayer); darkLayer.addTo(map); }
+  }
+
+  let radarLive = true;
+  function toggleRadarLive() {
+    radarLive = !radarLive;
+    const btn = document.getElementById('btn-live');
+    btn.textContent = radarLive ? '● Radar Live' : '❚❚ Pausa';
+    btn.className = 'pill-btn' + (radarLive ? ' live' : '');
+    showToast(radarLive ? "Radar Meteo Live attivo" : "Radar in pausa (risparmio dati/batteria)");
+  }
+
+  // DISEGNO CERCHI RADAR
+  const radarLayerGroup = L.layerGroup().addTo(map);
+  let activeSpot = SPOTS_RADAR[0];
+
+  function renderRadarSpots(regionFilter = 'ALL') {
+    radarLayerGroup.clearLayers();
+    SPOTS_RADAR.filter(s => regionFilter === 'ALL' || s.reg === regionFilter).forEach(s => {
+      const color = s.score >= 85 ? '#10b981' : (s.score >= 75 ? '#f59e0b' : '#38bdf8');
+      const circle = L.circleMarker([s.lat, s.lng], {
+        radius: 10, fillColor: color, color: '#fff', weight: 1.5, fillOpacity: 0.75
+      }).addTo(radarLayerGroup);
+      circle.on('click', () => selectRadarSpot(s));
+    });
+  }
+
+  function selectRadarSpot(s) {
+    activeSpot = s;
+    document.getElementById('sel-name').textContent = s.name;
+    document.getElementById('sel-score').textContent = s.score + '/100';
+    document.getElementById('sel-sub').textContent = `${s.reg} • Habitat: ${s.forest}`;
+    document.getElementById('m-elev').textContent = `${s.elev}m (${s.aspect})`;
+    document.getElementById('m-rain').textContent = `${s.rain7d} mm`;
+    document.getElementById('m-temp').textContent = `${s.temp}°C`;
+  }
+  renderRadarSpots();
+  selectRadarSpot(SPOTS_RADAR[0]);
+
+  function filterRegion(reg, btn) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderRadarSpots(reg);
+  }
+
+  // PANNELLO SCORREVOLE
+  let sheetState = 0;
+  function cycleSheet() {
+    const el = document.getElementById('bottom-sheet');
+    sheetState = (sheetState + 1) % 3;
+    el.className = 'bottom-sheet' + (sheetState === 1 ? ' expanded' : (sheetState === 2 ? ' collapsed' : ''));
+  }
+
+  // GPS UTENTE
+  let gpsWatchId = null, userMarker = null;
+  function toggleGPS() {
+    const btn = document.getElementById('btn-gps');
+    if (gpsWatchId) {
+      navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+      btn.classList.remove('gps-active');
+      showToast("GPS disattivato");
+      return;
+    }
+    if (!navigator.geolocation) return alert("GPS non supportato");
+    btn.classList.add('gps-active');
+    gpsWatchId = navigator.geolocation.watchPosition(pos => {
+      const { latitude, longitude } = pos.coords;
+      if (!userMarker) {
+        userMarker = L.circleMarker([latitude, longitude], { radius: 8, fillColor: '#38bdf8', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(map);
+        map.setView([latitude, longitude], 14);
+      } else {
+        userMarker.setLatLng([latitude, longitude]);
+      }
+    }, () => alert("Attiva i permessi GPS sul telefono"), { enableHighAccuracy: true });
+  }
+
+  // GESTIONE DRIVE URL
+  const DRIVE_KEY = 'porcino_drive_url';
+  function updateDriveUI() {
+    const url = localStorage.getItem(DRIVE_KEY);
+    const topBtn = document.getElementById('btn-drive-top');
+    const subLbl = document.getElementById('drive-status-sub');
+    if (url && url.includes('/exec')) {
+      topBtn.style.display = 'none';
+      subLbl.textContent = "Collegato e sincronizzato con Google Drive";
+      subLbl.style.color = "#10b981";
+    } else {
+      topBtn.style.display = 'inline-flex';
+      subLbl.textContent = "Non collegato";
+      subLbl.style.color = "#94a3b8";
+    }
+  }
+  updateDriveUI();
+
+  function openDriveModal() {
+    document.getElementById('drive-url-input').value = localStorage.getItem(DRIVE_KEY) || "";
+    document.getElementById('drive-modal').classList.add('open');
+  }
+  function closeDriveModal() { document.getElementById('drive-modal').classList.remove('open'); }
+  function saveDriveUrl() {
+    const val = document.getElementById('drive-url-input').value.trim();
+    if (!val.startsWith('https://script.google.com/') || !val.endsWith('/exec')) {
+      return alert("Inserisci un URL valido che termina con /exec");
+    }
+    localStorage.setItem(DRIVE_KEY, val);
+    updateDriveUI();
+    closeDriveModal();
+    showToast("Drive collegato!");
+    syncFromDrive(true);
+  }
+
+  // ARCHIVIO FUNGAIE CONDIVISE
+  const SPOTS_KEY = 'porcino_saved_spots';
+  let savedSpots = JSON.parse(localStorage.getItem(SPOTS_KEY) || "[]");
+  const userSpotsLayer = L.layerGroup().addTo(map);
+
+  function renderSavedSpots() {
+    userSpotsLayer.clearLayers();
+    const listEl = document.getElementById('spots-list');
+    document.getElementById('spots-count').textContent = savedSpots.length;
+
+    if (savedSpots.length === 0) {
+      listEl.innerHTML = "Nessun punto salvato. Tocca ↻ Sync per scaricare da Drive.";
+      return;
+    }
+
+    listEl.innerHTML = "";
+    savedSpots.slice().reverse().forEach(p => {
+      const isFungaia = p.type === 'fungaia';
+      const marker = L.circleMarker([p.lat, p.lng], {
+        radius: isFungaia ? 9 : 6,
+        fillColor: isFungaia ? '#10b981' : '#f59e0b',
+        color: '#fff', weight: 2, fillOpacity: 0.95
+      }).addTo(userSpotsLayer);
+      marker.bindPopup(`<b>${isFungaia ? '★ Fungaia' : '🍄 Fungo'}</b><br>${p.zone}<br><small>${p.timestamp}</small>`);
+
+      const row = document.createElement('div');
+      row.className = 'spot-item';
+      row.innerHTML = `
+        <div onclick="map.setView([${p.lat}, ${p.lng}], 15)" style="cursor:pointer;">
+          <div style="font-weight:700;color:${isFungaia ? '#34d399' : '#fcd34d'};">${isFungaia ? '★' : '🍄'} ${p.zone}</div>
+          <div style="font-size:10px;color:#94a3b8;">${p.timestamp} • ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</div>
+        </div>
+        <button onclick="deleteSpot('${p.id}')" style="background:none;border:none;color:#ef4444;font-weight:800;font-size:15px;padding:4px 8px;cursor:pointer;">✕</button>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+  renderSavedSpots();
+
+  function savePoint(type) {
+    if (!navigator.geolocation) return alert("GPS non disponibile");
+    showToast("Rilevamento GPS in corso...");
+    navigator.geolocation.getCurrentPosition(pos => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+
+      let nearest = SPOTS_RADAR[0], minDist = 99999;
+      SPOTS_RADAR.forEach(s => {
+        const d = Math.hypot(s.lat - lat, s.lng - lng);
+        if (d < minDist) { minDist = d; nearest = s; }
+      });
+
+      const now = new Date();
+      const newPoint = {
+        id: Date.now().toString(),
+        type: type,
+        zone: nearest.name,
+        lat: lat,
+        lng: lng,
+        elev: nearest.elev,
+        aspect: nearest.aspect,
+        forest: nearest.forest,
+        score: nearest.score,
+        temp: nearest.temp,
+        rain7d: nearest.rain7d,
+        dateISO: now.toISOString().slice(0, 10),
+        timestamp: now.toLocaleString('it-IT', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
+      };
+
+      savedSpots.push(newPoint);
+      localStorage.setItem(SPOTS_KEY, JSON.stringify(savedSpots));
+      renderSavedSpots();
+      map.setView([lat, lng], 15);
+      showToast(type === 'fungaia' ? "★ Fungaia salvata!" : "🍄 Fungo salvato!");
+
+      pushToDrive(newPoint, "new_point");
+    }, () => alert("Impossibile leggere il GPS. Controlla i permessi."), { enableHighAccuracy: true, timeout: 10000 });
+  }
+
+  function deleteSpot(id) {
+    if (!confirm("Eliminare questo punto per entrambi su Drive?")) return;
+    savedSpots = savedSpots.filter(s => s.id !== id);
+    localStorage.setItem(SPOTS_KEY, JSON.stringify(savedSpots));
+    renderSavedSpots();
+    pushToDrive(null, "sync_only");
+    showToast("Punto rimosso e sincronizzato");
+  }
+
+  function pushToDrive(point, action) {
+    const url = localStorage.getItem(DRIVE_KEY);
+    if (!url) return;
+    const payload = {
+      action: action,
+      point: point,
+      allPoints: savedSpots,
+      masterGpx: buildGPX(savedSpots),
+      sessionGpx: point ? buildGPX([point]) : null
+    };
+    fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
+  async function syncFromDrive(manual = false) {
+    const url = localStorage.getItem(DRIVE_KEY);
+    if (!url) return;
+    const btn = document.getElementById('btn-sync');
+    btn.textContent = "↻ ...";
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status === "ok" && Array.isArray(data.points)) {
+        savedSpots = data.points;
+        localStorage.setItem(SPOTS_KEY, JSON.stringify(savedSpots));
+        renderSavedSpots();
+        if (manual) showToast(`Sincronizzati ${savedSpots.length} punti da Drive!`);
+      }
+    } catch (e) {
+      if (manual) showToast("Errore sincronizzazione Drive");
+    } finally {
+      btn.textContent = "↻ Sync";
+    }
+  }
+
+  function buildGPX(points) {
+    const wpts = points.map(p => `<wpt lat="${p.lat}" lon="${p.lng}"><name>${p.type === 'fungaia' ? 'FUNGAIA' : 'Fungo'} - ${p.zone}</name><desc>${p.timestamp}</desc></wpt>`).join('\n');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="PorcinoRadar">\n${wpts}\n</gpx>`;
+  }
+
+  function exportGPX() {
+    if (savedSpots.length === 0) return alert("Nessun punto da esportare");
+    const blob = new Blob([buildGPX(savedSpots)], { type: "application/gpx+xml" });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = "PorcinoRadar_Fungaie.gpx";
+    a.click();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2800);
+  }
+</script>
 </body>
 </html>
