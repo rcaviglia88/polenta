@@ -11,8 +11,8 @@
   <title>PorcinoRadar Pro — 5 Regioni</title>
 
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -20,8 +20,8 @@
   <style>
     :root {
       --bg-dark: #090d16;
-      --panel-bg: rgba(15, 23, 42, 0.94);
-      --border: rgba(148, 163, 184, 0.18);
+      --panel-bg: rgba(15, 23, 42, 0.96);
+      --border: rgba(148, 163, 184, 0.2);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --green: #10b981;
@@ -60,7 +60,7 @@
     .pill-btn {
       background: rgba(30,41,59,0.9); border: 1px solid var(--border); color: var(--text-main);
       padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;
     }
     .pill-btn.live { border-color: rgba(16,185,129,0.5); color: #34d399; }
     .pill-btn.sync { border-color: rgba(56,189,248,0.5); color: #38bdf8; }
@@ -68,7 +68,7 @@
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
 
     .workspace { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-    #map { flex: 1; width: 100%; z-index: 1; background: #1e293b; }
+    #map { flex: 1; width: 100%; z-index: 1; background: #090d16; }
 
     .map-fab-group {
       position: absolute; right: 10px; top: 12px; z-index: 800;
@@ -83,42 +83,59 @@
     .fab-btn.fungo { border-color: #f59e0b; color: #fcd34d; }
     .fab-btn.fungaia { border-color: #10b981; color: #6ee7b7; }
     .fab-btn.gps-active { background: #0369a1; border-color: #38bdf8; }
+    .fab-btn.overlay-on { background: rgba(16,185,129,0.22); border-color: #10b981; color: #6ee7b7; }
 
     .bottom-sheet {
       position: relative; z-index: 900; background: var(--panel-bg);
-      border-top: 1px solid rgba(148,163,184,0.28); border-radius: 18px 18px 0 0;
-      height: 44%; min-height: 54px; max-height: 86%;
+      border-top: 1px solid rgba(148,163,184,0.3); border-radius: 18px 18px 0 0;
+      height: 47%; min-height: 54px; max-height: 88%;
       display: flex; flex-direction: column; transition: height 0.25s ease;
-      box-shadow: 0 -8px 25px rgba(0,0,0,0.55);
+      box-shadow: 0 -8px 25px rgba(0,0,0,0.6);
     }
     .bottom-sheet.collapsed { height: 54px; }
-    .bottom-sheet.expanded { height: 82%; }
+    .bottom-sheet.expanded { height: 85%; }
     .sheet-header {
       padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid var(--border); cursor: pointer; flex-shrink: 0;
     }
     .drag-bar { width: 38px; height: 4px; background: #475569; border-radius: 4px; margin: 0 auto 4px; }
-    .sheet-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .sheet-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 
-    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-    .chip {
-      padding: 6px 10px; border-radius: 20px; border: 1px solid var(--border);
-      background: rgba(30,41,59,0.6); color: var(--text-muted); font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    .filter-block { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .filter-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); }
+    .filter-row {
+      display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 4px;
+      flex-shrink: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
-    .chip.active { background: rgba(245,158,11,0.2); border-color: var(--amber); color: #fcd34d; }
-    .card { background: rgba(30,41,59,0.55); border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
-    .card-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border);
+      background: rgba(30,41,59,0.75); color: var(--text-muted); font-size: 11px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; line-height: 1.2;
+    }
+    .chip.active { background: rgba(245,158,11,0.22); border-color: var(--amber); color: #fcd34d; }
+    .chip.active-green { background: rgba(16,185,129,0.22); border-color: var(--green); color: #6ee7b7; }
+    .chip.active-blue { background: rgba(56,189,248,0.22); border-color: var(--blue); color: #7dd3fc; }
+
+    .card { background: rgba(30,41,59,0.58); border: 1px solid var(--border); border-radius: 12px; padding: 11px; flex-shrink: 0; }
+    .card-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 
     .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .metric-box { background: rgba(15,23,42,0.7); padding: 7px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.1); }
+    .metric-box { background: rgba(15,23,42,0.78); padding: 7px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.12); }
     .metric-lbl { font-size: 10px; color: var(--text-muted); }
     .metric-val { font-size: 13px; font-weight: 800; margin-top: 2px; }
+
+    .pin-actions { display: flex; gap: 6px; margin-top: 9px; }
+    .pin-actions button { flex: 1; justify-content: center; padding: 7px; }
 
     .spot-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,0.1); font-size: 12px;
     }
     .spot-item:last-child { border-bottom: none; }
+
+    .guide-list { display: flex; flex-direction: column; gap: 7px; font-size: 11px; line-height: 1.45; color: #cbd5e1; margin-top: 6px; }
+    .guide-item { background: rgba(15,23,42,0.65); padding: 8px; border-radius: 8px; border-left: 3px solid var(--amber); }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 5000;
@@ -186,7 +203,8 @@
         <button id="btn-gps" class="fab-btn" onclick="toggleGPS()">📍 GPS</button>
         <button class="fab-btn fungo" onclick="savePoint('fungo')">🍄 + Fungo</button>
         <button class="fab-btn fungaia" onclick="savePoint('fungaia')">★ Fungaia</button>
-        <button id="btn-layer" class="fab-btn" onclick="toggleLayer()">🛰️ Satellite</button>
+        <button id="btn-layer" class="fab-btn" onclick="cycleMapLayer()">🌑 Dark Map</button>
+        <button id="btn-overlay" class="fab-btn" onclick="toggleTerrainOverlay()">🧭 Versanti</button>
       </div>
 
       <div id="bottom-sheet" class="bottom-sheet">
@@ -194,35 +212,69 @@
           <div style="width:100%;">
             <div class="drag-bar"></div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:12px;font-weight:800;">📊 Dati Versante & Fungaie Condivise</span>
-              <span id="sheet-toggle-lbl" style="font-size:11px;color:#38bdf8;font-weight:700;">Mappa / Espandi ↕</span>
+              <span style="font-size:12px;font-weight:800;">📊 Specifiche Punto, Versanti, Boschi & Guida</span>
+              <span id="sheet-toggle-lbl" style="font-size:11px;color:#38bdf8;font-weight:700;">Espandi / Riduci ↕</span>
             </div>
           </div>
         </div>
 
         <div class="sheet-scroll">
-          <div class="filter-row">
-            <button class="chip active" onclick="filterRegion('ALL', this)">Tutte (22)</button>
-            <button class="chip" onclick="filterRegion('Liguria', this)">Liguria</button>
-            <button class="chip" onclick="filterRegion('Piemonte', this)">Piemonte</button>
-            <button class="chip" onclick="filterRegion('Lombardia', this)">Lombardia</button>
-            <button class="chip" onclick="filterRegion('Emilia', this)">Emilia</button>
-            <button class="chip" onclick="filterRegion('Toscana', this)">Toscana</button>
+          <!-- FILTRI REGIONI -->
+          <div class="filter-block">
+            <div class="filter-lbl">1. Regione</div>
+            <div class="filter-row" id="filter-reg-row">
+              <button class="chip active" onclick="setFilter('reg', 'ALL', this)">Tutte (22)</button>
+              <button class="chip" onclick="setFilter('reg', 'Liguria', this)">Liguria</button>
+              <button class="chip" onclick="setFilter('reg', 'Piemonte', this)">Piemonte</button>
+              <button class="chip" onclick="setFilter('reg', 'Lombardia', this)">Lombardia</button>
+              <button class="chip" onclick="setFilter('reg', 'Emilia', this)">Emilia</button>
+              <button class="chip" onclick="setFilter('reg', 'Toscana', this)">Toscana</button>
+            </div>
           </div>
 
+          <!-- FILTRI VERSANTI -->
+          <div class="filter-block">
+            <div class="filter-lbl">2. Esposizione Versante</div>
+            <div class="filter-row" id="filter-aspect-row">
+              <button class="chip active-blue" onclick="setFilter('aspect', 'ALL', this)">Tutti i Versanti</button>
+              <button class="chip" onclick="setFilter('aspect', 'N', this)">Nord (N)</button>
+              <button class="chip" onclick="setFilter('aspect', 'NO', this)">Nord-Ovest (NO)</button>
+              <button class="chip" onclick="setFilter('aspect', 'NE', this)">Nord-Est (NE)</button>
+              <button class="chip" onclick="setFilter('aspect', 'S', this)">Sud / Caldi</button>
+            </div>
+          </div>
+
+          <!-- FILTRI TIPOLOGIA DI BOSCO -->
+          <div class="filter-block">
+            <div class="filter-lbl">3. Tipologia di Bosco</div>
+            <div class="filter-row" id="filter-forest-row">
+              <button class="chip active-green" onclick="setFilter('forest', 'ALL', this)">Tutti i Boschi</button>
+              <button class="chip" onclick="setFilter('forest', 'Faggio', this)">🍂 Faggio</button>
+              <button class="chip" onclick="setFilter('forest', 'Castagno', this)">🌰 Castagno</button>
+              <button class="chip" onclick="setFilter('forest', 'Abete', this)">🌲 Abete / Conifere</button>
+              <button class="chip" onclick="setFilter('forest', 'Quercia', this)">🌳 Quercia / Cerro</button>
+            </div>
+          </div>
+
+          <!-- SPECIFICHE DEL PUNTO TOCCATO SULLA MAPPA -->
           <div class="card">
             <div class="card-title">
-              <span id="sel-name">Seleziona un bosco sulla mappa</span>
+              <span id="sel-name">Tocca un punto qualsiasi sulla mappa</span>
               <span id="sel-score" style="color:#10b981;font-size:13px;">--/100</span>
             </div>
-            <div id="sel-sub" style="font-size:11px;color:#94a3b8;">Tocca un cerchio radar per leggere pioggia 7gg, quota e habitat.</div>
+            <div id="sel-sub" style="font-size:11px;color:#94a3b8;">Tocca sulla cartina o su un cerchio radar per leggere quota, esposizione versante e bosco.</div>
             <div class="metrics-grid">
-              <div class="metric-box"><div class="metric-lbl">Quota / Exp</div><div class="metric-val" id="m-elev">--</div></div>
+              <div class="metric-box"><div class="metric-lbl">Quota / Versante</div><div class="metric-val" id="m-elev">--</div></div>
               <div class="metric-box"><div class="metric-lbl">Pioggia 7gg</div><div class="metric-val" id="m-rain" style="color:#38bdf8;">--</div></div>
-              <div class="metric-box"><div class="metric-lbl">Temp / Suolo</div><div class="metric-val" id="m-temp" style="color:#fbbf24;">--</div></div>
+              <div class="metric-box"><div class="metric-lbl">Temp / Bosco</div><div class="metric-val" id="m-temp" style="color:#fbbf24;">--</div></div>
+            </div>
+            <div id="clicked-point-actions" class="pin-actions" style="display:none;">
+              <button class="pill-btn" style="border-color:#f59e0b;color:#fcd34d;" onclick="saveClickedPoint('fungo')">🍄 Salva Fungo qui</button>
+              <button class="pill-btn live" onclick="saveClickedPoint('fungaia')">★ Salva Fungaia qui</button>
             </div>
           </div>
 
+          <!-- FUNGAIE CONDIVISE -->
           <div class="card">
             <div class="card-title">
               <span>★ Fungaie & Funghi Condivisi (<span id="spots-count">0</span>)</span>
@@ -231,6 +283,29 @@
             <div id="spots-list" style="font-size:12px;color:#94a3b8;">Nessun punto salvato. Tocca ↻ Sync per scaricare da Drive.</div>
           </div>
 
+          <!-- SPIEGAZIONE DEI SIGNIFICATI (LEGENDA TECNICA) -->
+          <div class="card">
+            <div class="card-title" style="cursor:pointer;" onclick="toggleGuide()">
+              <span>📖 Significato Parametri & Guida Lettura</span>
+              <span id="guide-arrow" style="color:#38bdf8;">▼ Mostra</span>
+            </div>
+            <div id="guide-body" class="guide-list">
+              <div class="guide-item">
+                <b>Indice Porcini (0–100):</b> Combina pioggia accumulata negli ultimi 7 giorni, temperatura al suolo, quota ed esposizione. Sopra <b>80/100</b> indica condizione ottimale di buttata (7–12 giorni dopo la pioggia).
+              </div>
+              <div class="guide-item" style="border-left-color:#38bdf8;">
+                <b>Esposizione Versanti (N, NO, NE, S):</b> I versanti <b>Nord / Nord-Ovest</b> ricevono meno sole diretto, trattengono l'umidità del terreno più a lungo e sono decisivi a fine estate/inizio autunno. I versanti <b>Sud / Est</b> scaldano prima in primavera o dopo piogge fredde.
+              </div>
+              <div class="guide-item" style="border-left-color:#10b981;">
+                <b>Tipologia di Bosco & Quota:</b> Il <b>Castagno</b> (400–900m) produce prima; il <b>Faggio</b> (850–1.400m) esplode con le piogge di fine agosto-ottobre; <b>Abete e Quercia</b> garantiscono continuità nei passaggi termici.
+              </div>
+              <div class="guide-item" style="border-left-color:#a855f7;">
+                <b>Pioggia 7gg & Temp. Suolo:</b> Servono almeno <b>30–45 mm</b> di pioggia seguiti da assenza di vento forte (Tramontana/Föhn) e temperatura bosco tra <b>12°C e 18°C</b>.
+              </div>
+            </div>
+          </div>
+
+          <!-- STATO DRIVE -->
           <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
             <div>
               <div style="font-size:11px;font-weight:700;">Sincronizzazione Google Drive</div>
@@ -304,40 +379,81 @@
     { name: "Garessio / Colle San Bernardo", reg: "Piemonte", lat: 44.184, lng: 8.015, elev: 960, aspect: "NO", forest: "Faggio", score: 83, rain7d: 37, temp: 14 },
     { name: "Val Casotto / Pamparato", reg: "Piemonte", lat: 44.265, lng: 7.912, elev: 1050, aspect: "N", forest: "Castagno / Faggio", score: 82, rain7d: 35, temp: 13 },
     { name: "Capanne di Cosola / Val Borbera", reg: "Piemonte", lat: 44.661, lng: 9.188, elev: 1150, aspect: "N-NO", forest: "Faggio", score: 87, rain7d: 44, temp: 13 },
-    { name: "Ponzone / Bric Berton", reg: "Piemonte", lat: 44.552, lng: 8.461, elev: 770, aspect: "N", forest: "Castagno / Rovere", score: 80, rain7d: 33, temp: 16 },
+    { name: "Ponzone / Bric Berton", reg: "Piemonte", lat: 44.552, lng: 8.461, elev: 770, aspect: "N", forest: "Castagno / Quercia", score: 80, rain7d: 33, temp: 16 },
     { name: "Varzi / Passo del Brallo", reg: "Lombardia", lat: 44.736, lng: 9.279, elev: 950, aspect: "N", forest: "Faggio", score: 85, rain7d: 41, temp: 14 },
-    { name: "Santa Margherita Staffora / Penice", reg: "Lombardia", lat: 44.785, lng: 9.318, elev: 1140, aspect: "NO", forest: "Faggio / Pino", score: 83, rain7d: 39, temp: 13 },
+    { name: "Santa Margherita Staffora / Penice", reg: "Lombardia", lat: 44.785, lng: 9.318, elev: 1140, aspect: "NO", forest: "Faggio / Abete", score: 83, rain7d: 39, temp: 13 },
     { name: "Borgotaro / Passo Cento Croci", reg: "Emilia", lat: 44.432, lng: 9.615, elev: 1055, aspect: "N-NO", forest: "Faggio / Castagno", score: 94, rain7d: 56, temp: 14 },
     { name: "Albareto / Monte Gottero", reg: "Emilia", lat: 44.382, lng: 9.668, elev: 1200, aspect: "N", forest: "Faggio", score: 92, rain7d: 53, temp: 13 },
-    { name: "Bardi / Passo del Pelizzone", reg: "Emilia", lat: 44.618, lng: 9.685, elev: 1029, aspect: "NO", forest: "Faggio / Cerreta", score: 86, rain7d: 43, temp: 14 },
+    { name: "Bardi / Passo del Pelizzone", reg: "Emilia", lat: 44.618, lng: 9.685, elev: 1029, aspect: "NO", forest: "Faggio / Quercia", score: 86, rain7d: 43, temp: 14 },
     { name: "Pontremoli / Passo della Cisa", reg: "Toscana", lat: 44.468, lng: 9.926, elev: 1041, aspect: "N-NO", forest: "Faggio / Castagno", score: 90, rain7d: 49, temp: 14 },
     { name: "Zeri / Passo dei Due Santi", reg: "Toscana", lat: 44.365, lng: 9.752, elev: 1150, aspect: "N", forest: "Faggio", score: 91, rain7d: 51, temp: 13 },
     { name: "Garfagnana / Passo delle Radici", reg: "Toscana", lat: 44.205, lng: 10.485, elev: 1350, aspect: "NO", forest: "Faggio / Abete", score: 89, rain7d: 47, temp: 12 }
   ];
 
-  // MAPPA SENZA API KEY: OpenTopoMap (sentieri e curve di livello) + Satellite Esri
+  // MAPPA: CartoDB Dark Matter (principale), Satellite Esri e OpenTopoMap (Sentieri)
   const map = L.map('map', { zoomControl: false }).setView([44.48, 9.05], 9);
-  const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-    maxZoom: 17,
-    attribution: '© OpenTopoMap'
+
+  const darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19,
+    attribution: '© CartoDB'
   }).addTo(map);
+
   const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 18,
     attribution: '© Esri'
   });
 
-  let isSat = false;
-  function toggleLayer() {
-    isSat = !isSat;
-    const btn = document.getElementById('btn-layer');
-    if (isSat) {
-      map.removeLayer(topoLayer);
-      satLayer.addTo(map);
-      btn.textContent = '🗺️ Sentieri';
+  const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    maxZoom: 17,
+    attribution: '© OpenTopoMap'
+  });
+
+  const baseLayers = [
+    { layer: darkLayer, label: '🌑 Dark Map' },
+    { layer: satLayer, label: '🛰️ Satellite' },
+    { layer: topoLayer, label: '🗺️ Sentieri' }
+  ];
+  let currentLayerIdx = 0;
+
+  function cycleMapLayer() {
+    map.removeLayer(baseLayers[currentLayerIdx].layer);
+    currentLayerIdx = (currentLayerIdx + 1) % baseLayers.length;
+    baseLayers[currentLayerIdx].layer.addTo(map);
+    document.getElementById('btn-layer').textContent = baseLayers[currentLayerIdx].label;
+  }
+
+  // OVERLAY VERSANTI & BOSCHI SULLA MAPPA
+  const terrainOverlayGroup = L.layerGroup();
+  let overlayActive = false;
+
+  function buildTerrainOverlay() {
+    terrainOverlayGroup.clearLayers();
+    getFilteredRadarSpots().forEach(s => {
+      const isNorth = s.aspect.includes('N');
+      const zoneColor = isNorth ? '#38bdf8' : '#f59e0b';
+      L.circle([s.lat, s.lng], {
+        radius: 3800,
+        color: zoneColor,
+        weight: 1.5,
+        fillColor: zoneColor,
+        fillOpacity: 0.14,
+        interactive: false
+      }).addTo(terrainOverlayGroup);
+    });
+  }
+
+  function toggleTerrainOverlay() {
+    overlayActive = !overlayActive;
+    const btn = document.getElementById('btn-overlay');
+    if (overlayActive) {
+      buildTerrainOverlay();
+      terrainOverlayGroup.addTo(map);
+      btn.classList.add('overlay-on');
+      showToast("Overlay Versanti & Aree Bosco attivo");
     } else {
-      map.removeLayer(satLayer);
-      topoLayer.addTo(map);
-      btn.textContent = '🛰️ Satellite';
+      map.removeLayer(terrainOverlayGroup);
+      btn.classList.remove('overlay-on');
+      showToast("Overlay disattivato");
     }
   }
 
@@ -347,39 +463,147 @@
     const btn = document.getElementById('btn-live');
     btn.textContent = radarLive ? '● Radar Live' : '❚❚ Pausa';
     btn.className = 'pill-btn' + (radarLive ? ' live' : '');
-    showToast(radarLive ? "Radar Meteo Live attivo" : "Radar in pausa (risparmio dati/batteria)");
+    showToast(radarLive ? "Radar Meteo Live attivo" : "Radar in pausa");
   }
 
+  // FILTRI COMBINATI: REGIONE + VERSANTE + TIPOLOGIA BOSCO
+  const activeFilters = { reg: 'ALL', aspect: 'ALL', forest: 'ALL' };
   const radarLayerGroup = L.layerGroup().addTo(map);
   let activeSpot = SPOTS_RADAR[0];
 
-  function renderRadarSpots(regionFilter = 'ALL') {
+  function getFilteredRadarSpots() {
+    return SPOTS_RADAR.filter(s => {
+      const matchReg = activeFilters.reg === 'ALL' || s.reg === activeFilters.reg;
+      const matchAspect = activeFilters.aspect === 'ALL' ||
+        (activeFilters.aspect === 'S' ? s.aspect.includes('S') : s.aspect.includes(activeFilters.aspect));
+      const matchForest = activeFilters.forest === 'ALL' || s.forest.toLowerCase().includes(activeFilters.forest.toLowerCase());
+      return matchReg && matchAspect && matchForest;
+    });
+  }
+
+  function renderRadarSpots() {
     radarLayerGroup.clearLayers();
-    SPOTS_RADAR.filter(s => regionFilter === 'ALL' || s.reg === regionFilter).forEach(s => {
+    const filtered = getFilteredRadarSpots();
+    filtered.forEach(s => {
       const color = s.score >= 85 ? '#10b981' : (s.score >= 75 ? '#f59e0b' : '#38bdf8');
       const circle = L.circleMarker([s.lat, s.lng], {
-        radius: 10, fillColor: color, color: '#0f172a', weight: 2, fillOpacity: 0.88
+        radius: 10, fillColor: color, color: '#0f172a', weight: 2, fillOpacity: 0.9
       }).addTo(radarLayerGroup);
-      circle.on('click', () => selectRadarSpot(s));
+      circle.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        selectRadarSpot(s);
+      });
     });
+    if (overlayActive) buildTerrainOverlay();
+    renderSavedSpots();
+  }
+
+  function setFilter(type, val, btn) {
+    activeFilters[type] = val;
+    const rowId = type === 'reg' ? 'filter-reg-row' : (type === 'aspect' ? 'filter-aspect-row' : 'filter-forest-row');
+    const activeCls = type === 'reg' ? 'active' : (type === 'aspect' ? 'active-blue' : 'active-green');
+    document.querySelectorAll(`#${rowId} .chip`).forEach(c => {
+      c.classList.remove('active', 'active-blue', 'active-green');
+    });
+    btn.classList.add(activeCls);
+    renderRadarSpots();
   }
 
   function selectRadarSpot(s) {
     activeSpot = s;
+    lastClickedPoint = null;
+    if (clickMarker) { map.removeLayer(clickMarker); clickMarker = null; }
+    document.getElementById('clicked-point-actions').style.display = 'none';
     document.getElementById('sel-name').textContent = s.name;
     document.getElementById('sel-score').textContent = s.score + '/100';
-    document.getElementById('sel-sub').textContent = `${s.reg} • Habitat: ${s.forest}`;
+    document.getElementById('sel-sub').textContent = `${s.reg} • Versante ${s.aspect} • Bosco: ${s.forest}`;
     document.getElementById('m-elev').textContent = `${s.elev}m (${s.aspect})`;
     document.getElementById('m-rain').textContent = `${s.rain7d} mm`;
-    document.getElementById('m-temp').textContent = `${s.temp}°C`;
+    document.getElementById('m-temp').textContent = `${s.temp}°C • ${s.forest.split('/')[0].trim()}`;
   }
   renderRadarSpots();
   selectRadarSpot(SPOTS_RADAR[0]);
 
-  function filterRegion(reg, btn) {
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-    renderRadarSpots(reg);
+  // ANALISI SPECIFICHE AL TOCCO DI UN PUNTO QUALSIASI SULLA MAPPA
+  let clickMarker = null;
+  let lastClickedPoint = null;
+
+  function estimateAspectFromBearing(lat, lng, refLat, refLng) {
+    const dLat = lat - refLat;
+    const dLng = lng - refLng;
+    const angle = (Math.atan2(dLng, dLat) * 180 / Math.PI + 360) % 360;
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+    return dirs[Math.round(angle / 45) % 8];
+  }
+
+  map.on('click', async (e) => {
+    const { lat, lng } = e.latlng;
+    if (clickMarker) map.removeLayer(clickMarker);
+    clickMarker = L.circleMarker([lat, lng], {
+      radius: 8, fillColor: '#38bdf8', color: '#ffffff', weight: 2.5, fillOpacity: 0.95
+    }).addTo(map);
+
+    let nearest = SPOTS_RADAR[0], minDist = 99999;
+    SPOTS_RADAR.forEach(s => {
+      const d = Math.hypot(s.lat - lat, s.lng - lng);
+      if (d < minDist) { minDist = d; nearest = s; }
+    });
+
+    const aspect = estimateAspectFromBearing(lat, lng, nearest.lat, nearest.lng);
+    let elev = nearest.elev;
+
+    document.getElementById('sel-name').textContent = `Punto Mappa (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+    document.getElementById('sel-sub').textContent = `Area ${nearest.name} (${nearest.reg}) • Calcolo quota...`;
+    document.getElementById('clicked-point-actions').style.display = 'flex';
+
+    try {
+      const res = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}`);
+      const data = await res.json();
+      if (data && Array.isArray(data.elevation) && data.elevation.length > 0) {
+        elev = Math.round(data.elevation[0]);
+      }
+    } catch (_) {}
+
+    const forest = elev > 950 ? 'Faggio' : (elev > 500 ? 'Castagno / Faggio' : 'Castagno / Quercia');
+    const score = Math.min(98, Math.max(55, nearest.score + (aspect.includes('N') ? 4 : -4)));
+
+    lastClickedPoint = {
+      lat, lng, elev, aspect, forest, score,
+      zone: `Punto ${nearest.name}`,
+      rain7d: nearest.rain7d,
+      temp: nearest.temp
+    };
+
+    document.getElementById('sel-score').textContent = `${score}/100`;
+    document.getElementById('sel-sub').textContent = `${nearest.reg} • Versante ${aspect} • Bosco stimato: ${forest}`;
+    document.getElementById('m-elev').textContent = `${elev}m (${aspect})`;
+    document.getElementById('m-rain').textContent = `${nearest.rain7d} mm`;
+    document.getElementById('m-temp').textContent = `${nearest.temp}°C • ${forest.split('/')[0].trim()}`;
+  });
+
+  function saveClickedPoint(type) {
+    if (!lastClickedPoint) return;
+    const now = new Date();
+    const newPoint = {
+      id: Date.now().toString(),
+      type: type,
+      zone: lastClickedPoint.zone,
+      lat: lastClickedPoint.lat,
+      lng: lastClickedPoint.lng,
+      elev: lastClickedPoint.elev,
+      aspect: lastClickedPoint.aspect,
+      forest: lastClickedPoint.forest,
+      score: lastClickedPoint.score,
+      temp: lastClickedPoint.temp,
+      rain7d: lastClickedPoint.rain7d,
+      dateISO: now.toISOString().slice(0, 10),
+      timestamp: now.toLocaleString('it-IT', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
+    };
+    savedSpots.push(newPoint);
+    localStorage.setItem(SPOTS_KEY, JSON.stringify(savedSpots));
+    renderSavedSpots();
+    showToast(type === 'fungaia' ? "★ Fungaia salvata sul punto!" : "🍄 Fungo salvato sul punto!");
+    pushToDrive(newPoint, "new_point");
   }
 
   let sheetState = 0;
@@ -387,6 +611,13 @@
     const el = document.getElementById('bottom-sheet');
     sheetState = (sheetState + 1) % 3;
     el.className = 'bottom-sheet' + (sheetState === 1 ? ' expanded' : (sheetState === 2 ? ' collapsed' : ''));
+  }
+
+  let guideOpen = true;
+  function toggleGuide() {
+    guideOpen = !guideOpen;
+    document.getElementById('guide-body').style.display = guideOpen ? 'flex' : 'none';
+    document.getElementById('guide-arrow').textContent = guideOpen ? '▼ Nascondi' : '▶ Mostra';
   }
 
   let gpsWatchId = null, userMarker = null;
@@ -453,29 +684,40 @@
   function renderSavedSpots() {
     userSpotsLayer.clearLayers();
     const listEl = document.getElementById('spots-list');
-    document.getElementById('spots-count').textContent = savedSpots.length;
 
-    if (savedSpots.length === 0) {
-      listEl.innerHTML = "Nessun punto salvato. Tocca ↻ Sync per scaricare da Drive.";
+    const filteredSpots = savedSpots.filter(p => {
+      const matchAspect = activeFilters.aspect === 'ALL' || !p.aspect ||
+        (activeFilters.aspect === 'S' ? p.aspect.includes('S') : p.aspect.includes(activeFilters.aspect));
+      const matchForest = activeFilters.forest === 'ALL' || !p.forest ||
+        p.forest.toLowerCase().includes(activeFilters.forest.toLowerCase());
+      return matchAspect && matchForest;
+    });
+
+    document.getElementById('spots-count').textContent = filteredSpots.length;
+
+    if (filteredSpots.length === 0) {
+      listEl.innerHTML = savedSpots.length === 0
+        ? "Nessun punto salvato. Tocca ↻ Sync per scaricare da Drive."
+        : "Nessuna fungaia corrisponde ai filtri Versante/Bosco selezionati.";
       return;
     }
 
     listEl.innerHTML = "";
-    savedSpots.slice().reverse().forEach(p => {
+    filteredSpots.slice().reverse().forEach(p => {
       const isFungaia = p.type === 'fungaia';
       const marker = L.circleMarker([p.lat, p.lng], {
         radius: isFungaia ? 9 : 6,
         fillColor: isFungaia ? '#10b981' : '#f59e0b',
         color: '#0f172a', weight: 2, fillOpacity: 0.95
       }).addTo(userSpotsLayer);
-      marker.bindPopup(`<b>${isFungaia ? '★ Fungaia' : '🍄 Fungo'}</b><br>${p.zone}<br><small>${p.timestamp}</small>`);
+      marker.bindPopup(`<b>${isFungaia ? '★ Fungaia' : '🍄 Fungo'}</b><br>${p.zone}<br>${p.elev || '--'}m • Versante ${p.aspect || '--'} • ${p.forest || '--'}<br><small>${p.timestamp}</small>`);
 
       const row = document.createElement('div');
       row.className = 'spot-item';
       row.innerHTML = `
         <div onclick="map.setView([${p.lat}, ${p.lng}], 15)" style="cursor:pointer;">
           <div style="font-weight:700;color:${isFungaia ? '#34d399' : '#fcd34d'};">${isFungaia ? '★' : '🍄'} ${p.zone}</div>
-          <div style="font-size:10px;color:#94a3b8;">${p.timestamp} • ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</div>
+          <div style="font-size:10px;color:#94a3b8;">${p.elev || '--'}m • Vers. ${p.aspect || '--'} • ${p.forest || '--'} • ${p.timestamp}</div>
         </div>
         <button onclick="deleteSpot('${p.id}')" style="background:none;border:none;color:#ef4444;font-weight:800;font-size:15px;padding:4px 8px;cursor:pointer;">✕</button>
       `;
