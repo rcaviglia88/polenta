@@ -68,17 +68,20 @@
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
 
     .workspace { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-    #map { flex: 1; width: 100%; z-index: 1; background: #090d16; }
+    #map { flex: 1; width: 100%; z-index: 1; background: #1e293b; }
+
+    /* Effetto scuro elegante opzionale sui tile topografici senza rompere il server */
+    .dark-tiles { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%); }
 
     .map-fab-group {
-      position: absolute; right: 10px; top: 12px; z-index: 800;
-      display: flex; flex-direction: column; gap: 7px;
+      position: absolute; right: 10px; top: 10px; z-index: 800;
+      display: flex; flex-direction: column; gap: 6px;
     }
     .fab-btn {
-      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148,163,184,0.3);
-      color: #fff; padding: 9px 11px; border-radius: 12px; font-size: 11px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148,163,184,0.35);
+      color: #fff; padding: 8px 10px; border-radius: 11px; font-size: 11px; font-weight: 800;
       cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-      display: flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; gap: 5px;
     }
     .fab-btn.fungo { border-color: #f59e0b; color: #fcd34d; }
     .fab-btn.fungaia { border-color: #10b981; color: #6ee7b7; }
@@ -88,7 +91,7 @@
     .bottom-sheet {
       position: relative; z-index: 900; background: var(--panel-bg);
       border-top: 1px solid rgba(148,163,184,0.3); border-radius: 18px 18px 0 0;
-      height: 47%; min-height: 54px; max-height: 88%;
+      height: 46%; min-height: 54px; max-height: 88%;
       display: flex; flex-direction: column; transition: height 0.25s ease;
       box-shadow: 0 -8px 25px rgba(0,0,0,0.6);
     }
@@ -203,7 +206,8 @@
         <button id="btn-gps" class="fab-btn" onclick="toggleGPS()">📍 GPS</button>
         <button class="fab-btn fungo" onclick="savePoint('fungo')">🍄 + Fungo</button>
         <button class="fab-btn fungaia" onclick="savePoint('fungaia')">★ Fungaia</button>
-        <button id="btn-layer" class="fab-btn" onclick="cycleMapLayer()">🌑 Dark Map</button>
+        <button id="btn-layer" class="fab-btn" onclick="cycleMapLayer()">🌑 Dark Sentieri</button>
+        <button id="btn-trails" class="fab-btn overlay-on" onclick="toggleTrailsLayer()">🥾 Rete CAI</button>
         <button id="btn-overlay" class="fab-btn" onclick="toggleTerrainOverlay()">🧭 Versanti</button>
       </div>
 
@@ -219,7 +223,6 @@
         </div>
 
         <div class="sheet-scroll">
-          <!-- FILTRI REGIONI -->
           <div class="filter-block">
             <div class="filter-lbl">1. Regione</div>
             <div class="filter-row" id="filter-reg-row">
@@ -232,7 +235,6 @@
             </div>
           </div>
 
-          <!-- FILTRI VERSANTI -->
           <div class="filter-block">
             <div class="filter-lbl">2. Esposizione Versante</div>
             <div class="filter-row" id="filter-aspect-row">
@@ -244,7 +246,6 @@
             </div>
           </div>
 
-          <!-- FILTRI TIPOLOGIA DI BOSCO -->
           <div class="filter-block">
             <div class="filter-lbl">3. Tipologia di Bosco</div>
             <div class="filter-row" id="filter-forest-row">
@@ -256,7 +257,6 @@
             </div>
           </div>
 
-          <!-- SPECIFICHE DEL PUNTO TOCCATO SULLA MAPPA -->
           <div class="card">
             <div class="card-title">
               <span id="sel-name">Tocca un punto qualsiasi sulla mappa</span>
@@ -274,7 +274,6 @@
             </div>
           </div>
 
-          <!-- FUNGAIE CONDIVISE -->
           <div class="card">
             <div class="card-title">
               <span>★ Fungaie & Funghi Condivisi (<span id="spots-count">0</span>)</span>
@@ -283,11 +282,10 @@
             <div id="spots-list" style="font-size:12px;color:#94a3b8;">Nessun punto salvato. Tocca ↻ Sync per scaricare da Drive.</div>
           </div>
 
-          <!-- SPIEGAZIONE DEI SIGNIFICATI (LEGENDA TECNICA) -->
           <div class="card">
             <div class="card-title" style="cursor:pointer;" onclick="toggleGuide()">
               <span>📖 Significato Parametri & Guida Lettura</span>
-              <span id="guide-arrow" style="color:#38bdf8;">▼ Mostra</span>
+              <span id="guide-arrow" style="color:#38bdf8;">▼ Nascondi</span>
             </div>
             <div id="guide-body" class="guide-list">
               <div class="guide-item">
@@ -305,7 +303,6 @@
             </div>
           </div>
 
-          <!-- STATO DRIVE -->
           <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
             <div>
               <div style="font-size:11px;font-weight:700;">Sincronizzazione Google Drive</div>
@@ -390,28 +387,39 @@
     { name: "Garfagnana / Passo delle Radici", reg: "Toscana", lat: 44.205, lng: 10.485, elev: 1350, aspect: "NO", forest: "Faggio / Abete", score: 89, rain7d: 47, temp: 12 }
   ];
 
-  // MAPPA: CartoDB Dark Matter (principale), Satellite Esri e OpenTopoMap (Sentieri)
+  // SERVER AFFIDABILI SENZA BLOCCO REFERER E CON SENTIERI INTEGRATI
   const map = L.map('map', { zoomControl: false }).setView([44.48, 9.05], 9);
 
-  const darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  // 1. OpenStreetMap in tema scuro CSS (include già tutti i sentieri, mulattiere e strade forestali)
+  const darkOsmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '© CartoDB'
+    className: 'dark-tiles',
+    attribution: '© OpenStreetMap'
   }).addTo(map);
 
+  // 2. Esri World Topo Map (curve di livello + sentieri + boschi ad alta affidabilità)
+  const esriTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 18,
+    attribution: '© Esri Topo'
+  });
+
+  // 3. Esri Satellite
   const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 18,
-    attribution: '© Esri'
+    attribution: '© Esri Satellite'
   });
 
-  const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-    maxZoom: 17,
-    attribution: '© OpenTopoMap'
-  });
+  // Overlay trasparente rete sentieri escursionistici CAI/FIE
+  const trailsLayer = L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    opacity: 0.9,
+    attribution: '© Waymarked Trails'
+  }).addTo(map);
 
   const baseLayers = [
-    { layer: darkLayer, label: '🌑 Dark Map' },
-    { layer: satLayer, label: '🛰️ Satellite' },
-    { layer: topoLayer, label: '🗺️ Sentieri' }
+    { layer: darkOsmLayer, label: '🌑 Dark Sentieri' },
+    { layer: esriTopoLayer, label: '⛰️ Topo Quote' },
+    { layer: satLayer, label: '🛰️ Satellite' }
   ];
   let currentLayerIdx = 0;
 
@@ -419,7 +427,24 @@
     map.removeLayer(baseLayers[currentLayerIdx].layer);
     currentLayerIdx = (currentLayerIdx + 1) % baseLayers.length;
     baseLayers[currentLayerIdx].layer.addTo(map);
+    if (trailsActive) trailsLayer.bringToFront();
     document.getElementById('btn-layer').textContent = baseLayers[currentLayerIdx].label;
+  }
+
+  let trailsActive = true;
+  function toggleTrailsLayer() {
+    trailsActive = !trailsActive;
+    const btn = document.getElementById('btn-trails');
+    if (trailsActive) {
+      trailsLayer.addTo(map);
+      trailsLayer.bringToFront();
+      btn.classList.add('overlay-on');
+      showToast("Rete sentieri CAI attiva");
+    } else {
+      map.removeLayer(trailsLayer);
+      btn.classList.remove('overlay-on');
+      showToast("Rete sentieri CAI nascosta");
+    }
   }
 
   // OVERLAY VERSANTI & BOSCHI SULLA MAPPA
@@ -436,7 +461,7 @@
         color: zoneColor,
         weight: 1.5,
         fillColor: zoneColor,
-        fillOpacity: 0.14,
+        fillOpacity: 0.15,
         interactive: false
       }).addTo(terrainOverlayGroup);
     });
@@ -449,11 +474,11 @@
       buildTerrainOverlay();
       terrainOverlayGroup.addTo(map);
       btn.classList.add('overlay-on');
-      showToast("Overlay Versanti & Aree Bosco attivo");
+      showToast("Overlay Versanti attivo");
     } else {
       map.removeLayer(terrainOverlayGroup);
       btn.classList.remove('overlay-on');
-      showToast("Overlay disattivato");
+      showToast("Overlay Versanti disattivato");
     }
   }
 
@@ -466,7 +491,6 @@
     showToast(radarLive ? "Radar Meteo Live attivo" : "Radar in pausa");
   }
 
-  // FILTRI COMBINATI: REGIONE + VERSANTE + TIPOLOGIA BOSCO
   const activeFilters = { reg: 'ALL', aspect: 'ALL', forest: 'ALL' };
   const radarLayerGroup = L.layerGroup().addTo(map);
   let activeSpot = SPOTS_RADAR[0];
@@ -524,7 +548,6 @@
   renderRadarSpots();
   selectRadarSpot(SPOTS_RADAR[0]);
 
-  // ANALISI SPECIFICHE AL TOCCO DI UN PUNTO QUALSIASI SULLA MAPPA
   let clickMarker = null;
   let lastClickedPoint = null;
 
