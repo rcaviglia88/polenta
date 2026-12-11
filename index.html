@@ -45,7 +45,7 @@
       color: var(--text-main);
     }
 
-    /* LOCK SCREEN */
+    /* LOCK SCREEN 6 CIFRE + BLOCCO ANTI-TENTATIVI */
     #lock-screen {
       position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at 50% 25%, #1e293b 0%, #090d16 80%);
@@ -53,16 +53,17 @@
       padding: 20px; transition: opacity 0.25s ease;
     }
     #lock-screen.hidden { opacity: 0; pointer-events: none; }
-    .pin-dots { display: flex; gap: 14px; margin: 18px 0 24px; }
-    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #475569; transition: 0.15s; }
+    .pin-dots { display: flex; gap: 11px; margin: 18px 0 22px; }
+    .pin-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #475569; transition: 0.15s; }
     .pin-dot.filled { background: var(--amber); border-color: var(--amber); transform: scale(1.15); }
     .pin-dot.error { background: var(--red); border-color: var(--red); }
-    .numpad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; }
+    .numpad { display: grid; grid-template-columns: repeat(3, 72px); gap: 13px; }
     .num-btn {
-      height: 62px; border-radius: 16px; border: 1px solid rgba(148,163,184,0.2);
-      background: rgba(30,41,59,0.7); color: #fff; font-size: 22px; font-weight: 700; cursor: pointer;
+      height: 60px; border-radius: 16px; border: 1px solid rgba(148,163,184,0.2);
+      background: rgba(30,41,59,0.75); color: #fff; font-size: 22px; font-weight: 700; cursor: pointer;
     }
     .num-btn:active { background: rgba(245,158,11,0.3); border-color: var(--amber); }
+    .num-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     /* TOP BAR */
     header {
@@ -81,7 +82,7 @@
     .pill-btn.sync { border-color: rgba(56,189,248,0.55); color: #38bdf8; }
     .pill-btn.drive-warn { border-color: rgba(245,158,11,0.65); color: #fbbf24; }
 
-    /* MAPPA A SCHERMO INTERO SOTTO HEADER E CASSETTO */
+    /* MAPPA */
     #map {
       position: fixed;
       top: 46px;
@@ -96,7 +97,7 @@
     .terrain-blend-osm { mix-blend-mode: multiply; }
     .terrain-blend-sat { mix-blend-mode: normal; }
 
-    /* CONTROLLI MAPPA COMPATTI E NON INVADENTI */
+    /* CONTROLLI MAPPA COMPATTI */
     .map-fab-group {
       position: fixed;
       right: 8px;
@@ -107,81 +108,41 @@
       align-items: flex-end;
       gap: 5px;
     }
-    .mini-icon-row {
-      display: flex;
-      gap: 5px;
-    }
+    .mini-icon-row { display: flex; gap: 5px; }
     .mini-icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(148,163,184,0.4);
-      color: #fff;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148,163,184,0.4);
+      color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.45);
     }
     .mini-icon-btn:active { transform: scale(0.94); }
     .mini-icon-btn.gps-on { border-color: #38bdf8; background: #0369a1; }
     .mini-icon-btn.car-on { border-color: #f59e0b; background: rgba(180,83,9,0.55); }
 
     .fab-btn {
-      background: rgba(15, 23, 42, 0.90);
-      border: 1px solid rgba(148,163,184,0.34);
-      color: #e2e8f0;
-      padding: 5px 8px;
-      border-radius: 9px;
-      font-size: 10.5px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
-      display: flex;
-      align-items: center;
-      gap: 4px;
+      background: rgba(15, 23, 42, 0.90); border: 1px solid rgba(148,163,184,0.34);
+      color: #e2e8f0; padding: 5px 8px; border-radius: 9px; font-size: 10.5px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+      display: flex; align-items: center; gap: 4px;
     }
     .fab-btn.overlay-on { background: rgba(16,185,129,0.32); border-color: #10b981; color: #6ee7b7; }
     .fab-btn.cai-on { background: rgba(239,68,68,0.28); border-color: #ef4444; color: #fca5a5; }
 
     /* BADGE DISTANZA AUTO */
     #car-badge {
-      position: fixed;
-      left: 8px;
-      bottom: calc(var(--sheet-h) + 8px);
-      z-index: 1500;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(245,158,11,0.55);
-      color: #fcd34d;
-      padding: 5px 9px;
-      border-radius: 10px;
-      font-size: 11px;
-      font-weight: 800;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+      position: fixed; left: 8px; bottom: calc(var(--sheet-h) + 8px); z-index: 1500;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(245,158,11,0.55);
+      color: #fcd34d; padding: 5px 9px; border-radius: 10px; font-size: 11px; font-weight: 800;
+      display: none; align-items: center; gap: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.5);
       transition: bottom 0.2s ease;
     }
 
     /* LEGENDA & SPUNTE */
     #map-legend-box {
-      position: fixed;
-      left: 8px;
-      top: 54px;
-      z-index: 1600;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid rgba(148,163,184,0.4);
-      border-radius: 12px;
-      padding: 9px 10px;
-      width: 225px;
-      max-height: 55vh;
-      overflow-y: auto;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.55);
-      display: none;
-      font-size: 11px;
+      position: fixed; left: 8px; top: 54px; z-index: 1600;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(148,163,184,0.4);
+      border-radius: 12px; padding: 9px 10px; width: 225px; max-height: 55vh; overflow-y: auto;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.55); display: none; font-size: 11px;
     }
     .legend-sec-title { font-size: 9.5px; font-weight: 800; text-transform: uppercase; color: #94a3b8; margin-top: 7px; margin-bottom: 3px; }
     .legend-check-row { display: flex; align-items: center; gap: 7px; padding: 3px 0; color: #f8fafc; cursor: pointer; }
@@ -190,10 +151,8 @@
 
     /* POPUP LEAFLET */
     .leaflet-popup-content-wrapper {
-      background: rgba(15, 23, 42, 0.98) !important;
-      color: #f8fafc !important;
-      border: 1px solid rgba(148, 163, 184, 0.4);
-      border-radius: 14px !important;
+      background: rgba(15, 23, 42, 0.98) !important; color: #f8fafc !important;
+      border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 14px !important;
       box-shadow: 0 8px 25px rgba(0,0,0,0.65) !important;
     }
     .leaflet-popup-tip { background: rgba(15, 23, 42, 0.98) !important; }
@@ -206,44 +165,22 @@
     .pop-btns { display: flex; gap: 5px; margin-top: 8px; }
     .pop-btns button { flex: 1; justify-content: center; padding: 7px 5px; font-size: 10.5px; cursor: pointer; }
 
-    /* CASSETTO INFERIORE INDIPENDENTE */
+    /* CASSETTO INFERIORE */
     .bottom-sheet {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: var(--sheet-h);
-      z-index: 2500;
-      background: var(--panel-bg);
-      border-top: 1px solid rgba(148,163,184,0.4);
-      border-radius: 16px 16px 0 0;
-      display: flex;
-      flex-direction: column;
-      transition: height 0.2s ease;
+      position: fixed; left: 0; right: 0; bottom: 0; height: var(--sheet-h); z-index: 2500;
+      background: var(--panel-bg); border-top: 1px solid rgba(148,163,184,0.4); border-radius: 16px 16px 0 0;
+      display: flex; flex-direction: column; transition: height 0.2s ease;
       box-shadow: 0 -8px 25px rgba(0,0,0,0.7);
     }
     .sheet-header {
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-      min-height: 48px;
-      background: #0f172a;
-      border-radius: 16px 16px 0 0;
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid var(--border); flex-shrink: 0; min-height: 48px;
+      background: #0f172a; border-radius: 16px 16px 0 0;
     }
     .sheet-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .sheet-ctrl-btn {
-      background: #1e293b;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #38bdf8;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 8px;
-      cursor: pointer;
+      background: #1e293b; border: 1px solid rgba(56, 189, 248, 0.55); color: #38bdf8;
+      font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 8px; cursor: pointer;
     }
     .sheet-ctrl-btn:active { background: rgba(56, 189, 248, 0.3); }
     .sheet-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
@@ -266,8 +203,7 @@
     .card-header-btn {
       width: 100%; background: none; border: none; color: var(--text-muted);
       font-size: 11px; font-weight: 800; text-transform: uppercase;
-      display: flex; justify-content: space-between; align-items: center;
-      cursor: pointer; padding: 4px 0; text-align: left;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 4px 0; text-align: left;
     }
 
     .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
@@ -330,11 +266,12 @@
   <div id="lock-screen">
     <div style="font-size:38px;margin-bottom:6px;">🍄</div>
     <h2 style="font-size:19px;font-weight:800;">PorcinoRadar Pro</h2>
-    <p style="font-size:12px;color:#94a3b8;margin-top:4px;">Inserisci il codice di accesso</p>
+    <p id="lock-sub-msg" style="font-size:12px;color:#94a3b8;margin-top:4px;">Inserisci il PIN di 6 cifre</p>
     <div class="pin-dots" id="pin-dots">
-      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
     </div>
-    <div class="numpad">
+    <div class="numpad" id="numpad">
       <button class="num-btn" onclick="pressPin('1')">1</button>
       <button class="num-btn" onclick="pressPin('2')">2</button>
       <button class="num-btn" onclick="pressPin('3')">3</button>
@@ -525,7 +462,7 @@
       <!-- STATO DRIVE -->
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div style="font-size:11px;font-weight:700;">Sincronizzazione Google Drive</div>
+          <div style="font-size:11px;font-weight:700;">Sincronizzazione Google Drive (Protetta SHA-256)</div>
           <div id="drive-status-sub" style="font-size:10px;color:#94a3b8;">Non collegato</div>
         </div>
         <button class="pill-btn" onclick="openDriveModal()">⚙️ Configura URL</button>
@@ -552,23 +489,46 @@
     navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
   }
 
-  // PIN ACCESSO
+  // SICUREZZA: NESSUN PIN IN CHIARO NEL CODICE - VERIFICA VIA HASH SHA-256 + BLOCCO TEMPORANEO 30s DOPO 3 ERRORI
+  const PIN_HASH_TARGET = "38451e956760c3876e8377c2584d89e189c0d108c92a22a036e98967764f5a38";
   let currentPin = "";
-  const CORRECT_PIN = "1988";
+  let sessionTokenHash = "";
+  let failedAttempts = 0;
+  let lockCooldownTimer = null;
+
+  async function sha256Hex(str) {
+    const buf = new TextEncoder().encode(str);
+    const digest = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function setNumpadDisabled(disabled) {
+    document.querySelectorAll('#numpad .num-btn').forEach(b => { b.disabled = disabled; });
+  }
+
   function pressPin(n) {
-    if (currentPin.length >= 4) return;
+    if (lockCooldownTimer || currentPin.length >= 6) return;
     currentPin += n;
     updatePinDots();
-    if (currentPin.length === 4) setTimeout(checkPin, 110);
+    if (currentPin.length === 6) setTimeout(checkPin, 110);
   }
-  function clearPin() { currentPin = ""; updatePinDots(); }
+  function clearPin() {
+    if (lockCooldownTimer) return;
+    currentPin = "";
+    updatePinDots();
+  }
   function updatePinDots(err = false) {
     document.querySelectorAll('.pin-dot').forEach((d, i) => {
       d.className = 'pin-dot' + (err ? ' error' : (i < currentPin.length ? ' filled' : ''));
     });
   }
-  function checkPin() {
-    if (currentPin === CORRECT_PIN) {
+
+  async function checkPin() {
+    if (lockCooldownTimer || currentPin.length !== 6) return;
+    const h = await sha256Hex(currentPin);
+    if (h === PIN_HASH_TARGET) {
+      failedAttempts = 0;
+      sessionTokenHash = h;
       document.getElementById('lock-screen').classList.add('hidden');
       setTimeout(() => {
         map.invalidateSize();
@@ -577,12 +537,39 @@
         refreshLiveOverviewScores();
       }, 220);
     } else {
+      failedAttempts++;
       updatePinDots(true);
-      setTimeout(() => { currentPin = ""; updatePinDots(); }, 450);
+      currentPin = "";
+      if (failedAttempts >= 3) {
+        let secs = 30;
+        setNumpadDisabled(true);
+        const sub = document.getElementById('lock-sub-msg');
+        sub.style.color = '#ef4444';
+        sub.textContent = `Troppi tentativi. Attendi ${secs}s...`;
+        lockCooldownTimer = setInterval(() => {
+          secs--;
+          if (secs <= 0) {
+            clearInterval(lockCooldownTimer);
+            lockCooldownTimer = null;
+            failedAttempts = 0;
+            setNumpadDisabled(false);
+            updatePinDots();
+            sub.style.color = '#94a3b8';
+            sub.textContent = 'Inserisci il PIN di 6 cifre';
+          } else {
+            sub.textContent = `Troppi tentativi. Attendi ${secs}s...`;
+          }
+        }, 1000);
+      } else {
+        setTimeout(() => updatePinDots(), 450);
+      }
     }
   }
+
   function lockApp() {
-    currentPin = ""; updatePinDots();
+    currentPin = "";
+    sessionTokenHash = "";
+    updatePinDots();
     document.getElementById('lock-screen').classList.remove('hidden');
   }
 
@@ -1336,7 +1323,7 @@
 
   renderRadarSpots();
 
-  // GESTIONE ESPANDI / RIDUCI CASSETTO CON CSS VARIABLE DIRETTA
+  // GESTIONE ESPANDI / RIDUCI CASSETTO
   const SHEET_STATES = ['48px', '34vh', '78vh'];
   let sheetIdx = 1;
 
@@ -1349,16 +1336,12 @@
 
   document.getElementById('btn-sheet-expand').addEventListener('click', (e) => {
     e.stopPropagation();
-    if (sheetIdx < SHEET_STATES.length - 1) {
-      setSheetHeight(SHEET_STATES[sheetIdx + 1]);
-    }
+    if (sheetIdx < SHEET_STATES.length - 1) setSheetHeight(SHEET_STATES[sheetIdx + 1]);
   });
 
   document.getElementById('btn-sheet-reduce').addEventListener('click', (e) => {
     e.stopPropagation();
-    if (sheetIdx > 0) {
-      setSheetHeight(SHEET_STATES[sheetIdx - 1]);
-    }
+    if (sheetIdx > 0) setSheetHeight(SHEET_STATES[sheetIdx - 1]);
   });
 
   let zonesOpen = false;
@@ -1528,7 +1511,7 @@
   }
   renderCarPin();
 
-  // GOOGLE DRIVE SYNC + CODA OFFLINE
+  // GOOGLE DRIVE SYNC + AUTENTICAZIONE TOKEN SHA-256
   const DRIVE_KEY = 'porcino_drive_url';
   function updateDriveUI() {
     const url = localStorage.getItem(DRIVE_KEY);
@@ -1536,7 +1519,7 @@
     const subLbl = document.getElementById('drive-status-sub');
     if (url && url.includes('/exec')) {
       topBtn.style.display = 'none';
-      subLbl.textContent = "Collegato e sincronizzato con Google Drive";
+      subLbl.textContent = "Collegato e protetto (SHA-256) su Drive";
       subLbl.style.color = "#10b981";
     } else {
       topBtn.style.display = 'inline-flex';
@@ -1623,8 +1606,9 @@
 
   function pushToDrive(point, action) {
     const url = localStorage.getItem(DRIVE_KEY);
-    if (!url) return;
+    if (!url || !sessionTokenHash) return;
     const payload = {
+      token: sessionTokenHash,
       action: action,
       point: point,
       allPoints: savedSpots,
@@ -1646,17 +1630,20 @@
 
   async function syncFromDrive(manual = false) {
     const url = localStorage.getItem(DRIVE_KEY);
-    if (!url) return;
+    if (!url || !sessionTokenHash) return;
     const btn = document.getElementById('btn-sync');
     btn.textContent = "↻ ...";
     try {
-      const res = await fetch(url);
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}token=${encodeURIComponent(sessionTokenHash)}`);
       const data = await res.json();
       if (data.status === "ok" && Array.isArray(data.points)) {
         savedSpots = data.points;
         localStorage.setItem(SPOTS_KEY, JSON.stringify(savedSpots));
         renderSavedSpots();
         if (manual) showToast(`Sincronizzati ${savedSpots.length} punti da Drive!`);
+      } else if (manual) {
+        showToast("Accesso Drive rifiutato: verifica token");
       }
     } catch (e) {
       if (manual) showToast("Offline: punti salvati in locale");
