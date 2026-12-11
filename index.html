@@ -20,7 +20,7 @@
   <style>
     :root {
       --bg-dark: #090d16;
-      --panel-bg: rgba(15, 23, 42, 0.97);
+      --panel-bg: rgba(15, 23, 42, 0.98);
       --border: rgba(148, 163, 184, 0.24);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -29,7 +29,14 @@
       --blue: #38bdf8;
       --red: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
     html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg-dark); color: var(--text-main); }
 
     /* LOCK SCREEN PULITO */
@@ -69,7 +76,7 @@
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
 
     .workspace { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-    #map { flex: 1; width: 100%; z-index: 1; background: #cbd5e1; }
+    #map { flex: 1; width: 100%; min-height: 120px; z-index: 1; background: #cbd5e1; }
 
     /* FUSIONE TRASPARENTE PER LASCIARE MULATTIERE E SENTIERI NITIDI SOTTO I COLORI */
     .terrain-blend-osm { mix-blend-mode: multiply; }
@@ -81,29 +88,31 @@
       display: flex; flex-direction: column; gap: 6px;
     }
     .fab-btn {
-      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148,163,184,0.35);
-      color: #fff; padding: 7px 10px; border-radius: 11px; font-size: 11px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.93); border: 1px solid rgba(148,163,184,0.38);
+      color: #fff; padding: 8px 10px; border-radius: 11px; font-size: 11px; font-weight: 800;
       cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.45);
       display: flex; align-items: center; gap: 5px;
     }
+    .fab-btn:active { transform: scale(0.96); }
     .fab-btn.gps-active { background: #0369a1; border-color: #38bdf8; }
     .fab-btn.car-set { border-color: #f59e0b; color: #fcd34d; }
-    .fab-btn.overlay-on { background: rgba(16,185,129,0.28); border-color: #10b981; color: #6ee7b7; }
-    .fab-btn.cai-on { background: rgba(239,68,68,0.25); border-color: #ef4444; color: #fca5a5; }
+    .fab-btn.overlay-on { background: rgba(16,185,129,0.32); border-color: #10b981; color: #6ee7b7; }
+    .fab-btn.cai-on { background: rgba(239,68,68,0.28); border-color: #ef4444; color: #fca5a5; }
 
-    /* BADGE DISTANZA AUTO */
+    /* BADGE DISTANZA AUTO CON RIMOZIONE DEDICATA */
     #car-badge {
       position: absolute; left: 10px; bottom: 12px; z-index: 800;
-      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(245,158,11,0.45);
-      color: #fcd34d; padding: 5px 9px; border-radius: 10px; font-size: 11px; font-weight: 800;
-      display: none; align-items: center; gap: 6px; backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(245,158,11,0.55);
+      color: #fcd34d; padding: 6px 10px; border-radius: 11px; font-size: 11px; font-weight: 800;
+      display: none; align-items: center; gap: 8px; backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
 
-    /* LEGENDA & SPUNTE LAYER A SCOMPARSA (NASCOSTA DI DEFAULT) */
+    /* LEGENDA & SPUNTE LAYER A SCOMPARSA (NASCOSTA DI DEFAULT, TUTTO APERTO DI DEFAULT) */
     #map-legend-box {
       position: absolute; left: 10px; top: 10px; z-index: 800;
       background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(148,163,184,0.38);
-      border-radius: 12px; padding: 10px 11px; width: 235px; max-height: 72%; overflow-y: auto;
+      border-radius: 12px; padding: 10px 11px; width: 240px; max-height: 72%; overflow-y: auto;
       backdrop-filter: blur(8px); box-shadow: 0 4px 16px rgba(0,0,0,0.55);
       display: none; font-size: 11px;
     }
@@ -112,7 +121,7 @@
       display: flex; align-items: center; gap: 7px; padding: 3px 0; color: #f8fafc; cursor: pointer; user-select: none;
     }
     .legend-check-row input { accent-color: #10b981; width: 14px; height: 14px; cursor: pointer; }
-    .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.45); }
+    .legend-dot { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.55); }
 
     /* POP-UP IMMEDIATO COMPATTO AL TOCCO */
     .leaflet-popup-content-wrapper {
@@ -132,22 +141,30 @@
     .pop-btns { display: flex; gap: 5px; margin-top: 8px; }
     .pop-btns button { flex: 1; justify-content: center; padding: 6px; font-size: 10px; }
 
-    /* BOTTOM SHEET CON GESTIONE APERTURA/CHIUSURA REATTIVA */
+    /* BOTTOM SHEET CON PULSANTI ESPLICITI ESPANDI / RIDUCI */
     .bottom-sheet {
-      position: relative; z-index: 900; background: var(--panel-bg);
-      border-top: 1px solid rgba(148,163,184,0.3); border-radius: 18px 18px 0 0;
-      height: 36%; min-height: 50px; max-height: 86%;
-      display: flex; flex-direction: column; transition: height 0.22s ease;
-      box-shadow: 0 -8px 25px rgba(0,0,0,0.6);
+      position: relative; z-index: 950; background: var(--panel-bg);
+      border-top: 1px solid rgba(148,163,184,0.35); border-radius: 16px 16px 0 0;
+      height: 36%; min-height: 52px; max-height: 85%;
+      display: flex; flex-direction: column; flex-shrink: 0;
+      transition: height 0.2s ease;
+      box-shadow: 0 -8px 25px rgba(0,0,0,0.65);
     }
-    .bottom-sheet.collapsed { height: 50px; }
-    .bottom-sheet.expanded { height: 84%; }
+    .bottom-sheet.collapsed { height: 52px !important; }
+    .bottom-sheet.expanded { height: 82% !important; }
     .sheet-header {
-      padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border); cursor: pointer; flex-shrink: 0;
-      user-select: none; min-height: 50px;
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+      user-select: none; min-height: 52px; background: rgba(15, 23, 42, 1);
+      border-radius: 16px 16px 0 0;
     }
-    .drag-bar { width: 38px; height: 4px; background: #64748b; border-radius: 4px; margin: 0 auto 5px; }
+    .sheet-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sheet-ctrl-btn {
+      background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #38bdf8; font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 8px;
+      cursor: pointer;
+    }
+    .sheet-ctrl-btn:active { background: rgba(56, 189, 248, 0.25); }
     .sheet-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 
     /* FILTRI BEN DISTANZIATI */
@@ -172,7 +189,7 @@
       width: 100%; background: none; border: none; color: var(--text-muted);
       font-size: 11px; font-weight: 800; text-transform: uppercase;
       display: flex; justify-content: space-between; align-items: center;
-      cursor: pointer; padding: 2px 0; text-align: left;
+      cursor: pointer; padding: 4px 0; text-align: left;
     }
 
     .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
@@ -275,10 +292,10 @@
     <div class="workspace">
       <div id="map"></div>
 
-      <!-- DISTANZA DALL'AUTO PARCHEGGIATA -->
-      <div id="car-badge" onclick="centerOnCar()">
-        <span>🚗 Auto:</span>
-        <span id="car-dist-lbl">-- m</span>
+      <!-- BADGE DISTANZA AUTO CON TASTO CENTRA E TASTO RIMUOVI -->
+      <div id="car-badge">
+        <span onclick="centerOnCar()" style="cursor:pointer;">🚗 Auto: <b id="car-dist-lbl">Salvata</b></span>
+        <button onclick="removeCarPin()" style="background:none;border:none;color:#ef4444;font-weight:900;font-size:13px;cursor:pointer;padding:0 2px;">✕</button>
       </div>
 
       <!-- LEGENDA & SPUNTE LAYER A SCOMPARSA (NASCOSTA DI DEFAULT, TUTTO APERTO DI DEFAULT) -->
@@ -288,23 +305,23 @@
           <button onclick="toggleLegendBox(false)" style="background:none;border:none;color:#94a3b8;font-weight:800;font-size:14px;cursor:pointer;">✕</button>
         </div>
 
-        <div class="legend-sec-title">Versanti (Esposizione DEM)</div>
-        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','N',this.checked)"><span class="legend-dot" style="background:#2563eb;"></span><span>Nord / N-O (Fresco)</span></label>
-        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','NE',this.checked)"><span class="legend-dot" style="background:#7c3aed;"></span><span>Nord-Est (Mattino)</span></label>
-        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','EO',this.checked)"><span class="legend-dot" style="background:#d97706;"></span><span>Est / Ovest (Intermedio)</span></label>
-        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','S',this.checked)"><span class="legend-dot" style="background:#dc2626;"></span><span>Sud / S-E / S-O (Caldo)</span></label>
+        <div class="legend-sec-title">Boschi (Riempimento)</div>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','QUERCIA',this.checked)"><span class="legend-dot" style="background:#eab308;"></span><span>Quercia / Cerro</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','CASTAGNO',this.checked)"><span class="legend-dot" style="background:#ea580c;"></span><span>Castagno</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','FAGGIO',this.checked)"><span class="legend-dot" style="background:#10b981;"></span><span>Faggio</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','ABETE',this.checked)"><span class="legend-dot" style="background:#06b6d4;"></span><span>Abete / Conifere</span></label>
 
-        <div class="legend-sec-title">Boschi (Copertura & Quota)</div>
-        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','QUERCIA',this.checked)"><span class="legend-dot" style="background:#ca8a04;"></span><span>Quercia / Cerro</span></label>
-        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','CASTAGNO',this.checked)"><span class="legend-dot" style="background:#b45309;"></span><span>Castagno</span></label>
-        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','FAGGIO',this.checked)"><span class="legend-dot" style="background:#059669;"></span><span>Faggio</span></label>
-        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('forest','ABETE',this.checked)"><span class="legend-dot" style="background:#0f766e;"></span><span>Abete / Conifere</span></label>
+        <div class="legend-sec-title">Versanti (Tratteggio / Colore)</div>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','N',this.checked)"><span class="legend-dot" style="background:#1d4ed8;"></span><span>Nord / N-O (Fresco)</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','NE',this.checked)"><span class="legend-dot" style="background:#7e22ce;"></span><span>Nord-Est (Mattino)</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','EO',this.checked)"><span class="legend-dot" style="background:#475569;"></span><span>Est / Ovest (Intermedio)</span></label>
+        <label class="legend-check-row"><input type="checkbox" checked onchange="toggleSubFilter('aspect','S',this.checked)"><span class="legend-dot" style="background:#dc2626;"></span><span>Sud / S-E / S-O (Caldo)</span></label>
       </div>
 
       <!-- TASTI ESSENZIALI SULLA MAPPA -->
       <div class="map-fab-group">
         <button id="btn-center-gps" class="fab-btn gps-active" onclick="centerOnUser()">🎯 Centrami</button>
-        <button id="btn-car" class="fab-btn" onclick="toggleCarPin()">🚗 Auto</button>
+        <button id="btn-car" class="fab-btn" onclick="setCarPinHere()">🚗 Salva Auto</button>
         <button id="btn-layer" class="fab-btn" onclick="toggleBaseMap()">🗺️ OSM Mulattiere</button>
         <button id="btn-cai" class="fab-btn cai-on" onclick="toggleCaiTrails()">🥾 Sentieri CAI: ON</button>
         <button id="btn-toggle-aspect" class="fab-btn" onclick="toggleTerrainMode('aspect')">🧭 Versanti: Off</button>
@@ -312,15 +329,15 @@
         <button id="btn-legend-toggle" class="fab-btn" onclick="toggleLegendBox()">ℹ️ Legenda / Spunte</button>
       </div>
 
-      <!-- CASSETTO INFERIORE CON MANIGLIA DEDICATA -->
+      <!-- CASSETTO INFERIORE CON PULSANTI ESPLICITI ESPANDI / RIDUCI -->
       <div id="bottom-sheet" class="bottom-sheet">
-        <div class="sheet-header" onclick="toggleSheetState()">
-          <div style="width:100%;">
-            <div class="drag-bar"></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:12px;font-weight:800;">📊 Specifiche Tecniche, Meteo 14gg/7gg, Zone & Guida</span>
-              <span id="sheet-toggle-lbl" style="font-size:11px;color:#38bdf8;font-weight:800;">Espandi ▲ / Riduci ▼</span>
-            </div>
+        <div class="sheet-header">
+          <div onclick="cycleSheetState()" style="flex:1;cursor:pointer;">
+            <span style="font-size:12px;font-weight:800;color:#fff;">📊 Specifiche Tecniche & Zone</span>
+          </div>
+          <div class="sheet-controls">
+            <button type="button" class="sheet-ctrl-btn" onclick="expandSheet()">▲ Espandi</button>
+            <button type="button" class="sheet-ctrl-btn" onclick="reduceSheet()">▼ Riduci</button>
           </div>
         </div>
 
@@ -424,7 +441,7 @@
                 <b>Sentieri CAI & Mulattiere:</b> La cartografia base <b>OSM Mulattiere</b> mostra in trattino tutte le carrarecce forestali e i sentieri non segnati; il tasto <b>🥾 Sentieri CAI</b> sovrappone in rosso la rete escursionistica CAI/FIE con i numeri dei segnavia.
               </div>
               <div class="guide-item" style="border-left-color:#38bdf8;">
-                <b>Versanti & Boschi Indipendenti (Tutto Aperto di Default):</b> Puoi accendere <b>🧭 Versanti</b>, <b>🌲 Boschi</b> o <b>entrambi contemporaneamente</b>. Nessuna zona viene tagliata fuori: se vuoi filtrare singole esposizioni o essenze usa le spunte in <b>ℹ️ Legenda / Spunte</b>.
+                <b>Boschi + Versanti ad Alto Contrasto:</b> Puoi accendere <b>🧭 Versanti</b>, <b>🌲 Boschi</b> o <b>entrambi insieme</b>. Quando sono entrambi attivi, i boschi mantengono il colore di fondo mentre i versanti compaiono come tratteggio direzionale nitido sopra, così distingui subito entrambi.
               </div>
               <div class="guide-item" style="border-left-color:#ef4444;">
                 <b>Curva Pioggia 14gg + Vento + Stagione:</b> Giorni 1–3 = incubazione; <b>giorni 7–13 = picco buttata</b>. Sotto <b>7–8°C del suolo</b> (inverno) o con vento secco >26 km/h l'indice scende automaticamente.
@@ -603,7 +620,7 @@
   }
 
   // LAYER CONTINUO DEM REALE SU TUTTO IL TERRITORIO INQUADRATO
-  // Supporta Versanti da soli, Boschi da soli, o entrambi combinati contemporaneamente senza tagliare nulla!
+  // Quando Boschi + Versanti sono entrambi ON: Boschi = riempimento colorato nitido; Versanti = tratteggio direzionale ad alto contrasto sopra!
   const TerrainColorGrid = L.GridLayer.extend({
     createTile: function(coords, done) {
       const tile = document.createElement('canvas');
@@ -667,13 +684,13 @@
               if (Math.hypot(dzdx, dzdy) >= 1.2) {
                 const aspectDeg = (Math.atan2(dzdx, -dzdy) * 180 / Math.PI + 360) % 360;
                 if (aspectDeg >= 292.5 || aspectDeg < 22.5) {
-                  if (terrainState.subAspect.N) aspRgb = [37, 99, 235];
+                  if (terrainState.subAspect.N) aspRgb = [29, 78, 216]; // Blu elettrico Nord/NO
                 } else if (aspectDeg >= 22.5 && aspectDeg < 67.5) {
-                  if (terrainState.subAspect.NE) aspRgb = [124, 58, 237];
+                  if (terrainState.subAspect.NE) aspRgb = [126, 34, 206]; // Viola intenso NE
                 } else if ((aspectDeg >= 67.5 && aspectDeg < 112.5) || (aspectDeg >= 247.5 && aspectDeg < 292.5)) {
-                  if (terrainState.subAspect.EO) aspRgb = [217, 119, 6];
+                  if (terrainState.subAspect.EO) aspRgb = [71, 85, 105]; // Ardesia scuro E/O (distinguibile da giallo/arancio boschi)
                 } else {
-                  if (terrainState.subAspect.S) aspRgb = [220, 38, 38];
+                  if (terrainState.subAspect.S) aspRgb = [220, 38, 38]; // Rosso vivo Sud
                 }
               }
             }
@@ -681,24 +698,30 @@
             let forRgb = null;
             if (terrainState.showForest) {
               if (elev >= 35 && elev < 420) {
-                if (terrainState.subForest.QUERCIA) forRgb = [202, 138, 4];
+                if (terrainState.subForest.QUERCIA) forRgb = [234, 179, 8]; // Giallo ocra Quercia
               } else if (elev >= 420 && elev < 860) {
-                if (terrainState.subForest.CASTAGNO) forRgb = [180, 83, 9];
+                if (terrainState.subForest.CASTAGNO) forRgb = [234, 88, 12]; // Arancio rame Castagno
               } else if (elev >= 860 && elev < 1380) {
-                if (terrainState.subForest.FAGGIO) forRgb = [5, 150, 105];
+                if (terrainState.subForest.FAGGIO) forRgb = [16, 185, 129]; // Verde smeraldo Faggio
               } else {
-                if (terrainState.subForest.ABETE) forRgb = [15, 118, 110];
+                if (terrainState.subForest.ABETE) forRgb = [6, 182, 212]; // Turchese Abete
               }
             }
 
             if (aspRgb && forRgb) {
-              // Entrambi accesi insieme: miscela bilanciata + trama diagonale leggera per distinguerli subito
-              const stripe = ((px + py) % 6 < 3);
-              const src = stripe ? aspRgb : forRgb;
-              out[oIdx] = src[0];
-              out[oIdx + 1] = src[1];
-              out[oIdx + 2] = src[2];
-              out[oIdx + 3] = 105;
+              // Entrambi attivi: Bosco come riempimento continuo + Versante come tratteggio diagonale netto (2px ogni 8px)
+              const isHatch = ((px + py) % 8 < 2);
+              if (isHatch) {
+                out[oIdx] = aspRgb[0];
+                out[oIdx + 1] = aspRgb[1];
+                out[oIdx + 2] = aspRgb[2];
+                out[oIdx + 3] = 175;
+              } else {
+                out[oIdx] = forRgb[0];
+                out[oIdx + 1] = forRgb[1];
+                out[oIdx + 2] = forRgb[2];
+                out[oIdx + 3] = 85;
+              }
             } else if (aspRgb) {
               out[oIdx] = aspRgb[0];
               out[oIdx + 1] = aspRgb[1];
@@ -708,7 +731,7 @@
               out[oIdx] = forRgb[0];
               out[oIdx + 1] = forRgb[1];
               out[oIdx + 2] = forRgb[2];
-              out[oIdx + 3] = 95;
+              out[oIdx + 3] = 92;
             } else {
               out[oIdx + 3] = 0;
             }
@@ -1055,7 +1078,7 @@
           </div>
         </div>
         <div class="pop-btns">
-          <button class="pill-btn" style="border-color:#38bdf8;color:#38bdf8;" onclick="expandTechSpecs()">📊 Dettagli tecnici ▼</button>
+          <button class="pill-btn" style="border-color:#38bdf8;color:#38bdf8;" onclick="expandTechSpecs()">📊 Dettagli tecnici ▲</button>
           <button class="pill-btn" style="border-color:#f59e0b;color:#fcd34d;" onclick="saveAnalyzedPoint('fungo')">🍄 +Fungo</button>
           <button class="pill-btn live" onclick="saveAnalyzedPoint('fungaia')">★ Fungaia</button>
         </div>
@@ -1069,8 +1092,10 @@
 
   function expandTechSpecs() {
     map.closePopup();
-    setSheetState('expanded');
-    document.getElementById('tech-details-card').scrollIntoView({ behavior: 'smooth' });
+    expandSheet();
+    setTimeout(() => {
+      document.getElementById('tech-details-card').scrollIntoView({ behavior: 'smooth' });
+    }, 150);
   }
 
   async function analyzeAndShowPoint(lat, lng, presetSpot = null) {
@@ -1243,17 +1268,26 @@
 
   renderRadarSpots();
 
-  // GESTIONE PULITA APERTURA/CHIUSURA CASSETTO INFERIORE
-  let currentSheetMode = 'normal';
-  function setSheetState(mode) {
-    currentSheetMode = mode;
+  // GESTIONE ESPLICITA ESPANDI / RIDUCI DEL CASSETTO INFERIORE
+  let sheetLevel = 1; // 0 = ridotto (52px), 1 = medio (36%), 2 = espanso (82%)
+  function applySheetLevel() {
     const el = document.getElementById('bottom-sheet');
-    el.className = 'bottom-sheet' + (mode === 'expanded' ? ' expanded' : (mode === 'collapsed' ? ' collapsed' : ''));
+    el.classList.remove('collapsed', 'expanded');
+    if (sheetLevel === 0) el.classList.add('collapsed');
+    else if (sheetLevel === 2) el.classList.add('expanded');
+    setTimeout(() => map.invalidateSize(), 230);
   }
-  function toggleSheetState() {
-    if (currentSheetMode === 'normal') setSheetState('expanded');
-    else if (currentSheetMode === 'expanded') setSheetState('collapsed');
-    else setSheetState('normal');
+  function expandSheet() {
+    sheetLevel = sheetLevel < 2 ? sheetLevel + 1 : 2;
+    applySheetLevel();
+  }
+  function reduceSheet() {
+    sheetLevel = sheetLevel > 0 ? sheetLevel - 1 : 0;
+    applySheetLevel();
+  }
+  function cycleSheetState() {
+    sheetLevel = (sheetLevel + 1) % 3;
+    applySheetLevel();
   }
 
   let zonesOpen = false;
@@ -1270,7 +1304,7 @@
     document.getElementById('guide-arrow').textContent = guideOpen ? '▼ Nascondi' : '▶ Mostra';
   }
 
-  // GPS SEMPRE ATTIVO IN AUTOMATICO + TRACCIA PERCORSO + PIN AUTO PARCHEGGIATA
+  // GPS SEMPRE ATTIVO IN AUTOMATICO + CENTRAMI ISTANTANEO + PIN AUTO AFFIDABILE
   let gpsWatchId = null;
   let userMarker = null;
   let userCoords = null;
@@ -1278,45 +1312,63 @@
   const trackCoords = [];
   const trackPolyline = L.polyline([], { color: '#38bdf8', weight: 3, opacity: 0.75, dashArray: '5, 6', interactive: false }).addTo(map);
 
+  function updateUserPosition(lat, lng, centerMap = false) {
+    userCoords = [lat, lng];
+    trackCoords.push(userCoords);
+    trackPolyline.setLatLngs(trackCoords);
+
+    if (!userMarker) {
+      userMarker = L.circleMarker(userCoords, {
+        radius: 9, fillColor: '#2563eb', color: '#ffffff', weight: 3, fillOpacity: 1
+      }).addTo(map);
+      userMarker.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        analyzeAndShowPoint(userCoords[0], userCoords[1], null);
+      });
+    } else {
+      userMarker.setLatLng(userCoords);
+    }
+
+    if (centerMap || !firstFixDone) {
+      firstFixDone = true;
+      map.setView(userCoords, 15);
+    }
+    updateCarDistance();
+  }
+
   function startAutoGPS() {
     if (!navigator.geolocation || gpsWatchId) return;
-    gpsWatchId = navigator.geolocation.watchPosition(pos => {
-      const { latitude, longitude } = pos.coords;
-      userCoords = [latitude, longitude];
-      trackCoords.push(userCoords);
-      trackPolyline.setLatLngs(trackCoords);
-
-      if (!userMarker) {
-        userMarker = L.circleMarker(userCoords, {
-          radius: 9, fillColor: '#2563eb', color: '#ffffff', weight: 3, fillOpacity: 1
-        }).addTo(map);
-        userMarker.on('click', (e) => {
-          L.DomEvent.stopPropagation(e);
-          analyzeAndShowPoint(userCoords[0], userCoords[1], null);
-        });
-      } else {
-        userMarker.setLatLng(userCoords);
-      }
-
-      if (!firstFixDone) {
-        firstFixDone = true;
-        map.setView(userCoords, 14);
-      }
-      updateCarDistance();
-    }, () => {}, { enableHighAccuracy: true, maximumAge: 5000 });
+    gpsWatchId = navigator.geolocation.watchPosition(
+      pos => updateUserPosition(pos.coords.latitude, pos.coords.longitude, false),
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+    );
   }
 
   function centerOnUser() {
     if (userCoords) {
       map.setView(userCoords, 15);
       analyzeAndShowPoint(userCoords[0], userCoords[1], null);
-    } else {
-      showToast("Attesa segnale GPS...");
-      startAutoGPS();
     }
+    if (!navigator.geolocation) {
+      showToast("GPS non supportato su questo dispositivo");
+      return;
+    }
+    showToast("Rilevamento posizione GPS...");
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        updateUserPosition(pos.coords.latitude, pos.coords.longitude, true);
+        analyzeAndShowPoint(pos.coords.latitude, pos.coords.longitude, null);
+        startAutoGPS();
+      },
+      err => {
+        showToast("Attiva la posizione GPS nelle impostazioni del telefono");
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
   }
 
-  // PIN AUTO PARCHEGGIATA
+  // PIN AUTO PARCHEGGIATA (SALVA SUBITO SU GPS O CENTRO MAPPA)
   const CAR_KEY = 'porcino_car_pin';
   let carCoords = JSON.parse(localStorage.getItem(CAR_KEY) || "null");
   let carMarker = null;
@@ -1327,12 +1379,12 @@
     const badge = document.getElementById('car-badge');
     if (!carCoords) {
       btn.classList.remove('car-set');
-      btn.textContent = '🚗 Auto';
+      btn.textContent = '🚗 Salva Auto';
       badge.style.display = 'none';
       return;
     }
     btn.classList.add('car-set');
-    btn.textContent = '🚗 Rimuovi';
+    btn.textContent = '🚗 Aggiorna Auto';
     badge.style.display = 'flex';
     carMarker = L.marker(carCoords, {
       icon: L.divIcon({
@@ -1343,19 +1395,46 @@
     updateCarDistance();
   }
 
-  function toggleCarPin() {
-    if (carCoords) {
-      carCoords = null;
-      localStorage.removeItem(CAR_KEY);
+  function setCarPinHere() {
+    if (userCoords) {
+      carCoords = [...userCoords];
+      localStorage.setItem(CAR_KEY, JSON.stringify(carCoords));
       renderCarPin();
-      showToast("Pin Auto rimosso");
+      showToast("🚗 Auto salvata sulla tua posizione GPS!");
       return;
     }
-    const target = userCoords || [map.getCenter().lat, map.getCenter().lng];
-    carCoords = target;
-    localStorage.setItem(CAR_KEY, JSON.stringify(carCoords));
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          updateUserPosition(pos.coords.latitude, pos.coords.longitude, false);
+          carCoords = [pos.coords.latitude, pos.coords.longitude];
+          localStorage.setItem(CAR_KEY, JSON.stringify(carCoords));
+          renderCarPin();
+          showToast("🚗 Auto salvata sulla tua posizione GPS!");
+        },
+        () => {
+          const c = map.getCenter();
+          carCoords = [c.lat, c.lng];
+          localStorage.setItem(CAR_KEY, JSON.stringify(carCoords));
+          renderCarPin();
+          showToast("🚗 Auto salvata al centro della mappa!");
+        },
+        { enableHighAccuracy: true, timeout: 4000 }
+      );
+    } else {
+      const c = map.getCenter();
+      carCoords = [c.lat, c.lng];
+      localStorage.setItem(CAR_KEY, JSON.stringify(carCoords));
+      renderCarPin();
+      showToast("🚗 Auto salvata al centro della mappa!");
+    }
+  }
+
+  function removeCarPin() {
+    carCoords = null;
+    localStorage.removeItem(CAR_KEY);
     renderCarPin();
-    showToast("🚗 Posizione Auto salvata!");
+    showToast("Pin Auto rimosso");
   }
 
   function centerOnCar() {
@@ -1363,9 +1442,14 @@
   }
 
   function updateCarDistance() {
-    if (!carCoords || !userCoords) return;
+    if (!carCoords) return;
+    const lbl = document.getElementById('car-dist-lbl');
+    if (!userCoords) {
+      lbl.textContent = "Salvata";
+      return;
+    }
     const d = Math.round(map.distance(userCoords, carCoords));
-    document.getElementById('car-dist-lbl').textContent = d >= 1000 ? `${(d / 1000).toFixed(2)} km` : `${d} m`;
+    lbl.textContent = d >= 1000 ? `${(d / 1000).toFixed(2)} km` : `${d} m`;
   }
   renderCarPin();
 
