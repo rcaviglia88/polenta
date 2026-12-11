@@ -1863,4 +1863,160 @@
               const rMm = (dRain[k] || 0).toFixed(0);
               const minC = Math.round(dMin[k] || 0);
               const maxC = Math.round(dMax[k] || 0);
-              const okTemp = minC >= 8 && maxC <= 2
+              const okTemp = minC >= 8 && maxC <= 26;
+              fStrip.innerHTML += `
+                <div class="f-day">
+                  <div style="font-weight:700; color:#cbd5e1; text-transform:capitalize;">${dayName}</div>
+                  <div style="color:${rMm > 2 ? '#38bdf8' : '#64748b'}; font-weight:700; margin:2px 0;">${rMm} mm</div>
+                  <div style="color:${okTemp ? '#10b981' : '#f59e0b'};">${minC}°/${maxC}°</div>
+                </div>
+              `;
+            }
+
+            const smTop = Math.round((cur.soil_moisture_0_to_7cm || 0) * 100);
+            const smDeep = Math.round((cur.soil_moisture_7_to_28cm || 0) * 100);
+            document.getElementById("soil-top").textContent = `${smTop}%`;
+            document.getElementById("soil-deep").textContent = `${smDeep}%`;
+
+            document.getElementById("soil-top-status").innerHTML = smTop >= 25
+              ? `<span class="pill pill-ok">Lettiera umida</span>`
+              : smTop >= 16 ? `<span class="pill pill-warn">In asciugatura</span>`
+              : `<span class="pill pill-bad">Lettiera secca</span>`;
+
+            document.getElementById("soil-deep-status").innerHTML = smDeep >= 26
+              ? `<span class="pill pill-ok">Riserva idrica ottima</span>`
+              : smDeep >= 18 ? `<span class="pill pill-warn">Umidità discreta</span>`
+              : `<span class="pill pill-bad">Terreno arido</span>`;
+
+            const hourlyRain = ((data.hourly && data.hourly.precipitation) || []).slice(0, 240);
+            let absorbed = 0, runoff = 0;
+            hourlyRain.forEach(mm => {
+              if (mm > 0) {
+                if (mm <= 8) absorbed += mm;
+                else { absorbed += 8; runoff += (mm - 8); }
+              }
+            });
+            const totalRain = absorbed + runoff;
+            document.getElementById("rain-total").textContent = `${totalRain.toFixed(1)} mm totali`;
+            document.getElementById("rain-detail").textContent =
+              `Assorbita utile: ${absorbed.toFixed(1)} mm • Ruscellamento: ${runoff.toFixed(1)} mm`;
+
+            const wSpeed = Math.round(cur.wind_speed_10m || 0);
+            const wDir = cur.wind_direction_10m || 0;
+            const dirs = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+            const dirText = dirs[Math.round(wDir / 45) % 8];
+            document.getElementById("wind-val").textContent = `${wSpeed} km/h (${dirText})`;
+
+            const isDryNorthWind = (wDir >= 295 || wDir <= 60) && wSpeed >= 15;
+            const isScirocco = (wDir >= 105 && wDir <= 215);
+            document.getElementById("wind-status").innerHTML = isDryNorthWind
+              ? `<span class="pill pill-bad">Nord / Foehn: asciuga</span>`
+              : isScirocco ? `<span class="pill pill-ok">Flusso meridionale umido</span>`
+              : `<span class="pill pill-warn">Ventilazione neutra</span>`;
+
+            const vpd = (cur.vapour_pressure_deficit || 0).toFixed(2);
+            document.getElementById("vpd-val").textContent = `${vpd} kPa`;
+            document.getElementById("vpd-status").innerHTML = vpd <= 0.8
+              ? `<span class="pill pill-ok">Aria umida</span>`
+              : vpd <= 1.3 ? `<span class="pill pill-warn">Evaporazione media</span>`
+              : `<span class="pill pill-bad">Aria secca</span>`;
+
+            const tNow = (cur.temperature_2m || 0).toFixed(1);
+            const tMin = Math.min(...dMin.slice(-6, -4)).toFixed(1);
+            const tMax = Math.max(...dMax.slice(-6, -4)).toFixed(1);
+            document.getElementById("temp-val").textContent = `${tNow} °C (${tMin}° / ${tMax}°)`;
+            document.getElementById("temp-detail").textContent = (parseFloat(tMin) >= 8 && parseFloat(tMax) <= 26)
+              ? "Finestra termica attiva: temperature favorevoli al Porcino."
+              : parseFloat(tMin) < 8 ? "Sotto soglia termica (< 8°C notturni): micelio a riposo."
+              : "Caldo elevato (> 26°C): preferire peccete/faggete fresche o versanti a Nord.";
+
+            const integrated = computeIntegratedMushroomScore({
+              smTop, smDeep, absorbedRain: absorbed, wSpeed, wDir,
+              vpd: parseFloat(vpd), tMin: parseFloat(tMin), tMax: parseFloat(tMax), terrain
+            });
+
+            const color = getColorByScore(integrated.score);
+            const badge = document.getElementById("point-score-badge");
+            badge.textContent = `${integrated.score}/100`;
+            badge.style.background = `${color}25`;
+            badge.style.color = color;
+            badge.style.border = `1px solid ${color}60`;
+
+            if (integrated.notes.length > 0) {
+              const box = document.getElementById("microclimate-breakdown");
+              box.style.display = "block";
+              box.innerHTML = `<b>Incrocio Microclima Pendio:</b> ` + integrated.notes.join(" • ");
+            }
+          } catch (err) {
+            document.getElementById("rain-detail").textContent = "Errore nel recupero dati meteo.";
+          }
+        }
+
+        function addInatObservations(results) {
+          (results || []).forEach(function(obs) {
+            if (!obs || renderedInatIds.has(obs.id)) return;
+            if (obs.geojson && obs.geojson.coordinates) {
+              renderedInatIds.add(obs.id);
+              const lon = obs.geojson.coordinates[0];
+              const lat = obs.geojson.coordinates[1];
+              const species = obs.taxon ? (obs.taxon.preferred_common_name || obs.taxon.name) : "Boletus sp.";
+              const date = obs.observed_on || "Data n/d";
+              const img = obs.photos && obs.photos[0] ? `<br><img src="${obs.photos[0].url}" style="width:120px;border-radius:6px;margin-top:6px;">` : "";
+              L.circleMarker([lat, lon], {
+                radius: 5, color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.85, weight: 1
+              })
+              .bindPopup(`<b>Storico iNaturalist: ${species}</b><br>Data: ${date}${img}`)
+              .addTo(inatLayer);
+            }
+          });
+          const label = document.getElementById("inat-count-label");
+          if (label) label.textContent = `Azzurro: iNaturalist (${renderedInatIds.size})`;
+        }
+
+        async function loadInaturalistForCurrentView(resetAll) {
+          if (!inatOn) return;
+          if (resetAll) {
+            inatLayer.clearLayers();
+            renderedInatIds.clear();
+          }
+
+          const month = document.getElementById("month-select").value;
+          const monthParam = month ? `&month=${month}` : "";
+          const zoom = map.getZoom();
+
+          if (zoom >= 9) {
+            const b = map.getBounds();
+            const bboxParams = `&nelat=${b.getNorth().toFixed(4)}&nelng=${b.getEast().toFixed(4)}&swlat=${b.getSouth().toFixed(4)}&swlng=${b.getWest().toFixed(4)}`;
+            const url = `https://api.inaturalist.org/v1/observations?taxon_id=48701&quality_grade=research,needs_id&per_page=200${bboxParams}${monthParam}`;
+            try {
+              const res = await fetch(url);
+              const data = await res.json();
+              addInatObservations(data.results);
+            } catch (e) {}
+          }
+
+          if (resetAll || renderedInatIds.size === 0) {
+            const regionPlaceIds = [10256, 6890, 6881, 6896, 6897];
+            const requests = regionPlaceIds.map(pid => {
+              const url = `https://api.inaturalist.org/v1/observations?taxon_id=48701&place_id=${pid}&quality_grade=research,needs_id&per_page=200${monthParam}`;
+              return fetch(url).then(r => r.json()).catch(() => ({ results: [] }));
+            });
+            const responses = await Promise.all(requests);
+            responses.forEach(data => addInatObservations(data.results));
+          }
+        }
+
+        setTimeout(function() {
+          map.invalidateSize();
+          updateDriveButtonState();
+          updateCarUI();
+          renderPermanentSpots();
+          flushDriveSyncQueue(false);
+          scanAll5RegionsWoods();
+          loadInaturalistForCurrentView(true);
+        }, 200);
+      }
+    });
+  </script>
+</body>
+</html>
